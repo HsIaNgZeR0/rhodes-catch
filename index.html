@@ -255,7 +255,8 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 #fx.fin{animation:menuin .3s ease-out}
 #tip{animation:menuin .12s}
 .grid>.opc{animation:pin .28s ease-out backwards}.grid>.opc:nth-child(-n+12){animation-delay:calc(var(--i,0)*1ms)}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}</style>
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.bcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;background:linear-gradient(#2a2f35,#1d2125);border:1px solid #fff1;color:#ddd;clip-path:var(--cut);min-width:0}.bcell .ic{width:44px;height:44px}.bcell em{position:absolute;right:5px;top:38px;font:700 12px Consolas,monospace;font-style:normal;color:#fff;background:#000a;padding:0 4px}.bcell span{font-size:10px;line-height:1.25;width:100%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.5em}.bcell.on{border-color:var(--ak-y);box-shadow:inset 0 0 0 1px var(--ak-y)}.bcell:active{transform:scale(.95)}.iteminfo{display:flex;gap:12px;align-items:center;padding:6px 2px 12px}.iteminfo .ic{width:64px;height:64px}.iteminfo p{margin:4px 0 0;color:#c8ccd2;font-size:13px;line-height:1.5}.ibtn{width:100%;background:var(--ak-y);color:#111;font-weight:700;clip-path:var(--cut)}.ibtn:disabled{background:#3a3f46;color:#999}
+</style>
 </head>
 <body>
 <div id="app">
@@ -493,13 +494,13 @@ setInterval(()=>{refreshWorld()},60000);
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('img.ic'))e.preventDefault()});})();
 
 // ================= 幹員縮圖（Spine 快照）=================
-const thumbs={},thumbQ=[];let thumbBusy=false,tcv,tctx,tsr;
+const thumbs={},meta={},thumbQ=[];let thumbBusy=false,tcv,tctx,tsr;
 function thumbOf(id){if(thumbs[id])return thumbs[id];if(!thumbQ.includes(id))thumbQ.push(id);pumpThumb();return '';}
 function pumpThumb(){if(thumbBusy||!thumbQ.length)return;thumbBusy=true;const id=thumbQ.shift();
  if(!tcv){tcv=document.createElement('canvas');tcv.width=tcv.height=512;const g=tcv.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
   tctx=new spine.webgl.ManagedWebGLRenderingContext(g);tsr=new spine.webgl.SceneRenderer(tcv,tctx,true);}
  const am=new spine.webgl.AssetManager(tctx,`assets/spine/${id}/`);am.loadBinary(id+'.skel');am.loadTextureAtlas(id+'.atlas');
- const done=url=>{thumbs[id]=url;try{am.dispose()}catch(e){}document.querySelectorAll(`img[data-th="${id}"]`).forEach(i=>i.src=url);thumbBusy=false;setTimeout(pumpThumb,0)};
+ const done=url=>{thumbs[id]=url;try{am.dispose()}catch(e){}document.querySelectorAll(`img[data-th="${id}"]`).forEach(i=>i.src=url);thumbBusy=false;setTimeout(pumpThumb,60)};
  const w=()=>{if(am.hasErrors()){done('assets/player.png');return}if(!am.isLoadingComplete()){setTimeout(w,40);return}
   try{const data=new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(am.get(id+'.atlas'))).readSkeletonData(am.get(id+'.skel'));
    const sk=new spine.Skeleton(data),st=new spine.AnimationState(new spine.AnimationStateData(data));const nm=data.animations.map(a=>a.name);
@@ -516,6 +517,7 @@ function pumpThumb(){if(thumbBusy||!thumbQ.length)return;thumbBusy=true;const id
    const o2=document.createElement('canvas');o2.width=o2.height=192;const c2=o2.getContext('2d'),bw=x1-x0+2,bh=y1-y0+2,sc=Math.min(176/bh,184/bw);
    const tmp=document.createElement('canvas');tmp.width=tmp.height=512;const tc=tmp.getContext('2d');const id2=tc.createImageData(512,512);
    for(let y=0;y<512;y++)id2.data.set(px.subarray((511-y)*2048,(512-y)*2048),y*2048);tc.putImageData(id2,0,0);
+   meta[id]={cx:((x0+x1)/2-sk.x)/s,bottom:(y0-sk.y)/s,h:Math.max(1,(y1-y0)/s)};
    const ty=511-y1;c2.drawImage(tmp,x0,ty,bw,bh,96-bw*sc/2,186-bh*sc,bw*sc,bh*sc);
    done(o2.toDataURL());}catch(e){console.warn(e);done('assets/player.png')}};w();}
 
@@ -616,7 +618,7 @@ function inst(key,id){if(insts[key])return insts[key];const d=skelData[id];if(!d
  const sk=new spine.Skeleton(d.data),st=new spine.AnimationState(new spine.AnimationStateData(d.data));
  const names=d.data.animations.map(a=>a.name);const pick=n=>names.find(x=>x===n)||names.find(x=>x.startsWith(n));
  st.setAnimation(0,pick('Idle')||pick('Default')||names[0],true);st.update(Math.random()*2);
- return insts[key]={sk,st,d,pick,used:0};}
+ if(!meta[id])thumbOf(id);return insts[key]={sk,st,d,pick,used:0};}
 function play(key,anim,loop,then){const i=insts[key];if(!i)return;const a=i.pick(anim);if(!a)return;i.st.setAnimation(0,a,loop);if(then){const t=i.pick(then);if(t)i.st.addAnimation(0,t,true,0)}}
 let draws=[];
 function hitOp(x,y){let best=null,bd=1e9;for(const d of draws){if(!d.s)continue;const w=Math.max(22,d.h*.5);if(x<d.x-w||x>d.x+w||y<d.y-d.h*1.1||y>d.y+12)continue;const dd=Math.abs(x-d.x)+Math.abs(y-(d.y-d.h/2));if(dd<bd){bd=dd;best=d.s}}return best;}  // 每幀要畫的 {key,id,x,y,h,face}
@@ -639,7 +641,7 @@ function render(now){loadsThisFrame=0;const dt=Math.min(.1,(now-lastT)/1000);las
  sr.begin();
  for(const d of draws){const i=inst(d.key,d.id);if(!i)continue;i.used=frame;
   if(d.me){const mv=performance.now()-walking<600,want=mv?(i.pick('Move')||i.pick('Idle')):i.pick('Idle');if(want&&i.cur!==want){i.cur=want;i.st.setAnimation(0,want,true)}}i.st.update(dt);i.st.apply(i.sk);
-  const sc=d.h/Math.max(1,i.d.h);i.sk.scaleX=sc;i.sk.scaleY=sc;i.sk.x=d.x-i.d.cx*sc;i.sk.y=(H-d.y)-i.d.bottom*sc;
+  const mt=meta[d.id]||i.d,sc=d.h/Math.max(1,mt.h);i.sk.scaleX=sc;i.sk.scaleY=sc;i.sk.x=d.x-mt.cx*sc;i.sk.y=(H-d.y)-mt.bottom*sc;
   i.sk.updateWorldTransform();sr.drawSkeleton(i.sk,true);}
  sr.end();
  if(frame%300===0){for(const k in insts)if(frame-insts[k].used>300)delete insts[k];
@@ -710,11 +712,16 @@ function closePanel(){showPanel(null);catching=null;detailOp=null;curStation=nul
 const listHead=(t,sort)=>{showPanel('list');$('ltitle').innerHTML=t;$('sortSel').style.display=sort?'':'none';};
 // 背包：分類顯示，加成道具可直接使用
 function openBag(){const n=Object.values(S.items).reduce((a,b)=>a+b,0);listHead(`<span class="en">DEPOT</span>倉庫（${n}）`);
- const sec=(title,keys)=>{const has=keys.filter(k=>S.items[k]);return has.length?`<h4>${title}</h4>`+has.map(k=>{const it=ITEMS[k],on=it.kind==='boost'&&active(k);
-  return `<div class="row">${icon(k)}<div class="f"><b>${it.n}</b> ×${S.items[k]}<div class="ds">${it.d}</div></div>${it.kind==='boost'?`<button ${on?'disabled':''} onclick="useBoost('${k}')">${on?'使用中':'使用'}</button>`:''}</div>`}).join(''):''};
+ // 一格一個道具：圖標＋右下數量＋名稱；點一下看說明（加成道具可在說明裡使用）
+ const sec=(title,keys)=>{const has=keys.filter(k=>S.items[k]);return has.length?`<h4>${title}</h4><div class="bgrid">`+has.map(k=>{const on=ITEMS[k].kind==='boost'&&active(k);
+  return `<button class="bcell${on?' on':''}" onclick="showItem('${k}')">${icon(k)}<em>${S.items[k]}</em><span>${ITEMS[k].n}</span></button>`}).join('')+'</div>':''};
  $('lbody').innerHTML=`<div class="cur"><span>${icon('GOLD')}龍門幣 <b>${S.lmd}</b></span><span>${icon('sprite_exp_card_t3')}作戰記錄 <b>${S.recs}</b></span></div>`
   +sec('收容道具',DEVS)+sec('誘捕道具',FEEDS)+sec('公開招募',EGGS)+sec('加成道具',['base','inst','shd','try'])+sec('精英化材料',Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='chip'))
   +(n?'':'<p class="ds">倉庫是空的，去補給站補給吧。</p>');}
+function showItem(k){const it=ITEMS[k],on=it.kind==='boost'&&active(k),box=$('pick');box.style.display='flex';$('pickTitle').textContent=it.n;
+ const left=on?Math.ceil((S.fx[k]-Date.now())/60000):0;
+ $('pickList').innerHTML=`<div class="iteminfo">${icon(k)}<div><b>持有 ${S.items[k]||0}</b><p>${it.d}</p></div></div>`
+  +(it.kind==='boost'?`<button class="ibtn" ${on||!S.items[k]?'disabled':''} onclick="$('pick').style.display='none';useBoost('${k}')">${on?`使用中・剩 ${left} 分鐘`:'使用'}</button>`:'');}
 function useBoost(k){if(!S.items[k]||active(k))return;S.items[k]--;S.fx[k]=Date.now()+ITEMS[k].min*60000;
  if(k==='base')toast('草香粉灑下了，30 分鐘內會吸引幹員到你附近');else toast(ITEMS[k].n+' 生效 30 分鐘');save();refreshWorld();openBag();}
 $('bagBtn').onclick=openBag;
