@@ -254,6 +254,7 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 .hud{animation:menuin .3s ease-out}
 #fx.fin{animation:menuin .3s ease-out}
 #tip{animation:menuin .12s}
+#menu .opts .mi{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 2px #000a)}#menu .opts .mi.me{width:36px;height:36px;object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#2b3038}
 .grid>.opc{animation:pin .28s ease-out backwards}.grid>.opc:nth-child(-n+12){animation-delay:calc(var(--i,0)*1ms)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.bcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;background:linear-gradient(#2a2f35,#1d2125);border:1px solid #fff1;color:#ddd;clip-path:var(--cut);min-width:0}.bcell .ic{width:44px;height:44px}.bcell em{position:absolute;right:5px;top:38px;font:700 12px Consolas,monospace;font-style:normal;color:#fff;background:#000a;padding:0 4px}.bcell span{font-size:10px;line-height:1.25;width:100%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.5em}.bcell.on{border-color:var(--ak-y);box-shadow:inset 0 0 0 1px var(--ak-y)}.bcell:active{transform:scale(.95)}.iteminfo{display:flex;gap:12px;align-items:center;padding:6px 2px 12px}.iteminfo .ic{width:64px;height:64px}.iteminfo p{margin:4px 0 0;color:#c8ccd2;font-size:13px;line-height:1.5}.ibtn{width:100%;background:var(--ak-y);color:#111;font-weight:700;clip-path:var(--cut)}.ibtn:disabled{background:#3a3f46;color:#999}
 </style>
@@ -271,8 +272,8 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 <div id="near" class="hud"><div class="t"><span class="en">NEARBY</span>附近訊號</div><div class="l" id="nearList"></div></div>
 
 <div id="menu" class="panel"><div class="opts">
- <button id="opsBtn"><span>◆</span>幹員</button><button id="dailyBtn"><span>✓</span>簽到</button><button id="recBtn"><span>✉</span>招募</button><button id="dexBtn"><span>▤</span>圖鑑</button><button id="bagBtn"><span>▣</span>背包</button>
- <button id="nearBtn"><span>◎</span>附近</button><button id="gpsBtn"><span>⌖</span><em id="gpsTxt" style="font-style:normal">定位</em></button><button id="meBtn"><span>☺</span>博士</button></div>
+ <button id="opsBtn"><img class="mi" src="assets/icon/e2.png" alt="">幹員</button><button id="dailyBtn"><img class="mi" src="assets/icon/Logistics_Special_Permit.png" alt="">簽到</button><button id="recBtn"><img class="mi" src="assets/icon/TKT_RECRUIT.png" alt="">招募</button><button id="dexBtn"><img class="mi" src="assets/icon/sprite_exp_card_t3.png" alt="">圖鑑</button><button id="bagBtn"><img class="mi" src="assets/icon/ap_supply_lt_60.png" alt="">背包</button>
+ <button id="nearBtn"><img class="mi" src="assets/icon/trap_453_xbbee.png" alt="">附近</button><button id="gpsBtn"><span>⌖</span><em id="gpsTxt" style="font-style:normal">定位</em></button><button id="meBtn"><img class="mi me" src="assets/player.png" alt="">博士</button></div>
  <button id="menuClose" onclick="closePanel()">✕</button></div>
 <div id="catch" class="panel"><div class="stage" id="cstage"><div id="target"></div><div id="ring"></div>
  <div id="cinfo"></div><button id="runBtn">✕</button><div id="hint">按住收容裝置往上滑丟出</div>
