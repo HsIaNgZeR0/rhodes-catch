@@ -222,7 +222,7 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 #devBtn,#cookieBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #stDisc i{width:auto!important;height:auto!important}
 #stDisc,#stDisc.cd,#stDisc.lure{background:none!important;border:none!important;box-shadow:none!important}
-.fbar{margin-bottom:10px}.frow{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:5px}.fc{padding:5px 0;text-align:center;font-size:12px;background:#22262b;color:#cfd3d8;border:1px solid #fff2;clip-path:none}.fc.on{background:var(--ak-y);color:#111;border-color:var(--ak-y)}.fc.clr{background:none;color:var(--ak-c);border-color:var(--ak-c)}
+.fbar{margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fbtn{background:#22262b;color:#fff;border:1px solid #fff3;padding:6px 12px;font-size:13px;clip-path:var(--cut)}.fbtn.act{border-color:var(--ak-y);color:var(--ak-y)}.fbtn span{font-size:10px;margin-left:4px;color:#9aa0a8}.fsum{font-size:12px;color:#9aa0a8}.fpop{flex-basis:100%;background:#16181b;border:1px solid #fff2;border-top:2px solid var(--ak-y);padding:10px}.flab{font-size:11px;color:var(--ak-y);letter-spacing:2px;margin:2px 0 6px}.frow{display:grid;gap:6px;margin-bottom:10px}.frow.c4{grid-template-columns:repeat(4,1fr)}.frow.c6{grid-template-columns:repeat(6,1fr)}.fact{display:flex;justify-content:flex-end;gap:8px}.fact .fc{padding:6px 16px}.fc{padding:5px 0;text-align:center;font-size:12px;background:#22262b;color:#cfd3d8;border:1px solid #fff2;clip-path:none}.fc.on{background:var(--ak-y);color:#111;border-color:var(--ak-y)}.fc.clr{background:none;color:var(--ak-c);border-color:var(--ak-c)}
 .panel .row>button:not(.alt),.panel .got>button{background:var(--ak-y);color:#111;font-weight:700;border:none;clip-path:var(--cut)}.panel .row>button:disabled,.panel .got>button:disabled{background:#3a3f46;color:#888}
 .opc{padding:6px 4px 8px;border-top:none;background:linear-gradient(#2a2f35,#1d2125);position:relative}
 .opc .pcp{font:700 15px Consolas,monospace;color:#fff;text-align:center}.opc .pcp small{font:600 9px sans-serif;color:#9aa0a8;margin-right:3px;letter-spacing:1px}
@@ -686,8 +686,12 @@ function openOps(){detailOp=null;
  const [k,dir]=$('sortSel').value.split('-'),sg=dir==='asc'?1:-1;
  const val=m=>k==='cp'?cpOf(m):k==='r'?OPMAP[m.id].r*1e6+cpOf(m):m.t;
  const arr=[...list].sort((a,b)=>(val(a)-val(b))*sg);
- const fbar=`<div class="fbar"><div class="frow">${Object.keys(CLS_CODE).map(c=>`<button class="fc${opsF.c.has(c)?' on':''}" onclick="toggleF('c','${c}')">${c}</button>`).join('')}</div>
-  <div class="frow">${[6,5,4,3,2,1].map(r=>`<button class="fc${opsF.r.has(r)?' on':''}" onclick="toggleF('r',${r})">${r}★</button>`).join('')}${opsF.c.size||opsF.r.size?'<button class="fc clr" onclick="opsF.c.clear();opsF.r.clear();openOps()">清除</button>':''}</div></div>`;
+ const nf=opsF.c.size+opsF.r.size;
+ const fbar=`<div class="fbar"><button class="fbtn${nf?' act':''}" onclick="opsF.open=!opsF.open;openOps()">⚲ 篩選${nf?`（${nf}）`:''} <span>${opsF.open?'▲':'▼'}</span></button>
+  ${nf&&!opsF.open?`<span class="fsum">${[...opsF.c,...[...opsF.r].sort((a,b)=>b-a).map(r=>r+'★')].join('・')}</span>`:''}
+  ${opsF.open?`<div class="fpop"><div class="flab">職業</div><div class="frow c4">${Object.keys(CLS_CODE).map(c=>`<button class="fc${opsF.c.has(c)?' on':''}" onclick="toggleF('c','${c}')">${c}</button>`).join('')}</div>
+  <div class="flab">星級</div><div class="frow c6">${[6,5,4,3,2,1].map(r=>`<button class="fc${opsF.r.has(r)?' on':''}" onclick="toggleF('r',${r})">${r}★</button>`).join('')}</div>
+  <div class="fact"><button class="fc clr" onclick="opsF.c.clear();opsF.r.clear();openOps()">全部清除</button><button class="fc on" onclick="opsF.open=false;openOps()">完成</button></div></div>`:''}</div>`;
  $('lbody').innerHTML=fbar+(arr.length?'<div class="grid">'+arr.map(m=>{const o=OPMAP[m.id];return `<div class="opc r${o.r}" onclick="openDetail(${m.uid})"><div class="pcp"><small>作戰值</small>${cpOf(m)}</div><img class="pth" data-th="${m.id}" src="${thumbOf(m.id)}" alt=""><div class="on">${o.n}</div><div class="pbar"><i style="width:${Math.min(100,m.lv/lvCap(m)*100)}%"></i></div><div class="pst">${'★'.repeat(o.r)}${m.e?`<em>精${m.e}</em>`:''}</div></div>`}).join('')+'</div>':`<p class="ds">${all.length?'沒有符合篩選條件的幹員。':'還沒有收容任何幹員。點地圖上的幹員開始收容吧。'}</p>`);}
 $('opsBtn').onclick=openOps;$('sortSel').onchange=openOps;
 function openDetail(uid){const m=S.ops.find(x=>x.uid===uid);if(!m)return;detailOp=m;const o=OPMAP[m.id];showPanel('detail');
