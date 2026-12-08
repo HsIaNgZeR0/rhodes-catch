@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>羅德島外勤收容（雛形）</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;color:#eee;font-family:"Microsoft JhengHei",sans-serif;overflow:hidden}
+#map{position:absolute;inset:0;background:#c9ccc3}
+.maplibregl-ctrl-attrib{font-size:9px;opacity:.6}
+.stn{position:relative;width:34px;height:64px;cursor:pointer}
+.stn i{position:absolute;left:15px;bottom:0;width:4px;height:40px;background:linear-gradient(#e8f4ff,#7aa6c9);border-radius:2px}
+.stn b{position:absolute;left:5px;top:0;width:24px;height:24px;transform:rotate(45deg);background:linear-gradient(135deg,#7fd8ff,#1f7fe0);border:2px solid #fff;border-radius:5px;box-shadow:0 0 12px #3fb6ff;animation:bob 2.4s ease-in-out infinite}
+.stn.cd b{background:linear-gradient(135deg,#e2b8ff,#8a4fd6);box-shadow:0 0 6px #b06cff}
+.stn s{position:absolute;left:7px;bottom:-5px;width:20px;height:8px;border-radius:50%;background:#0003}
+@keyframes bob{50%{transform:translateY(-5px) rotate(45deg)}}
+.hit{width:44px;height:52px;cursor:pointer}
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,56.25vh);overflow:hidden;background:#000}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1000}
+.hud{position:absolute;z-index:1100}
+/* 左下：玩家頭像 */
+#avatar{left:10px;bottom:14px;display:flex;align-items:flex-end;gap:6px;cursor:pointer}
+#avatar .pic{width:66px;height:66px;border-radius:50%;border:3px solid #fff;background:#cfe7f7 url(assets/player.png) center/cover;box-shadow:0 2px 6px #0006;position:relative}
+#avatar .lvb{position:absolute;right:-6px;bottom:-4px;background:#fff;color:#2d6fb8;border-radius:12px;font-weight:bold;font-size:13px;padding:1px 6px;box-shadow:0 1px 3px #0005}
+#avatar .nm{color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 3px #000a;margin-bottom:4px}
+#avatar .xp{width:70px;height:5px;background:#0004;border-radius:3px;overflow:hidden;margin-top:3px}
+#avatar .xp i{display:block;height:100%;background:#58d1ff}
+/* 正中下：主選單 */
+#menuBtn{left:50%;bottom:16px;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;cursor:pointer;
+ background:radial-gradient(circle at 50% 50%,#fff 0 13px,#222 14px 19px,transparent 20px),linear-gradient(#1b1b1f 0 46%,#222 46% 54%,#f2f2f2 54%);border:3px solid #222;box-shadow:0 3px 8px #0007}
+#menuBtn::after{content:'';position:absolute;left:31px;top:31px;width:9px;height:9px;transform:rotate(45deg);background:#2f8fff}
+/* 右下：附近 */
+#near{right:10px;bottom:16px;width:118px;background:#fffffff0;color:#333;border-radius:10px;padding:6px 8px;font-size:12px;cursor:pointer;box-shadow:0 2px 6px #0005}
+#near .t{font-weight:bold;color:#2d6fb8;margin-bottom:2px}
+#near .l{color:#555;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 右上：指南針、範圍 */
+#compass{right:12px;top:14px;width:42px;height:42px;border-radius:50%;background:#fffffff0;box-shadow:0 2px 6px #0005;cursor:pointer}
+#compass i{position:absolute;left:18px;top:6px;width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:15px solid #e23b3b;transform-origin:3px 15px}
+#compass i::after{content:'';position:absolute;left:-3px;top:15px;border-left:3px solid transparent;border-right:3px solid transparent;border-top:15px solid #999}
+#radtxt{left:10px;top:14px;background:#0008;color:#fff;border-radius:14px;padding:4px 10px;font-size:12px}
+#msg{position:absolute;z-index:1200;left:50%;top:60px;transform:translateX(-50%);background:#000c;color:#fff;padding:6px 14px;border-radius:16px;font-size:13px;display:none;max-width:90%;text-align:center}
+#pad{position:absolute;z-index:1100;left:10px;bottom:120px;display:grid;grid-template-columns:repeat(3,34px);gap:3px;opacity:.75}
+#pad button{height:34px;padding:0;border-radius:50%;background:#fffd;color:#2d6fb8;font-size:12px}
+button{background:#2f6fd6;color:#fff;border:0;border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit}
+button.alt{background:#3a3f4b}button:disabled{background:#333;color:#777}
+.panel{position:absolute;inset:0;z-index:900;background:#14171dee;display:none;flex-direction:column;color:#eee}
+.panel header{display:flex;align-items:center;padding:10px;gap:8px;background:#1d212a}
+.panel header b{flex:1;font-size:16px}
+.panel .body{flex:1;overflow:auto;padding:10px}
+.row{display:flex;align-items:center;gap:8px;background:#1f232c;border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}
+.row .f{flex:1}
+.star{color:#ffcf4a;letter-spacing:-2px}
+.cls{display:inline-block;background:#444;border-radius:4px;padding:0 5px;font-size:12px;margin-right:4px}
+.cp{font-size:18px;font-weight:bold;color:#9fe0ff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dex{background:#1f232c;border-radius:6px;padding:6px 2px;text-align:center;font-size:11px;min-height:44px}
+.dex.no{color:#555}
+/* 主選單面板 */
+#menu{background:#fffffff2;color:#333;justify-content:flex-end;align-items:center;padding-bottom:20px}
+#menu .opts{display:grid;grid-template-columns:repeat(3,92px);gap:16px 18px;margin-bottom:26px}
+#menu .opts button{width:92px;height:92px;border-radius:50%;background:#fff;color:#2d6fb8;font-weight:bold;box-shadow:0 2px 8px #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px}
+#menu .opts button span{font-size:26px}
+#menuClose{width:56px;height:56px;border-radius:50%;background:#2fb5a8;font-size:24px}
+/* 收容畫面 */
+#catch{background:linear-gradient(#bfe6ff 0,#e2f4ff 45%,#9fd88f 45%,#7cc46f 100%)}
+#catch .stage{flex:1;position:relative}
+#ring{position:absolute;left:50%;top:50%;border:4px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 6px #0004}
+#target{position:absolute;left:50%;top:50%;width:64px;height:64px;border:3px solid #6f6;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#cinfo{position:absolute;left:0;right:0;top:16%;text-align:center;color:#234;font-size:15px;text-shadow:0 1px 0 #fff}
+#cinfo .cpv{font-size:13px;color:#456}#cinfo .cpv b{font-size:26px;color:#123}
+#runBtn{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;color:#333;font-size:20px;padding:0;box-shadow:0 2px 6px #0004}
+#ball{position:absolute;left:50%;bottom:34px;width:84px;height:84px;margin-left:-42px;border-radius:50%;touch-action:none;cursor:grab;z-index:2;
+ background:radial-gradient(circle,#fff 0 12px,#222 13px 18px,transparent 19px),linear-gradient(#1b1b1f 0 46%,#222 46% 54%,#f2f2f2 54%);border:3px solid #222;box-shadow:0 4px 10px #0006}
+#ball.k2{background:radial-gradient(circle,#fff 0 12px,#222 13px 18px,transparent 19px),linear-gradient(#2f6fd6 0 46%,#222 46% 54%,#f2f2f2 54%)}
+#ball.k3{background:radial-gradient(circle,#fff 0 12px,#222 13px 18px,transparent 19px),linear-gradient(#d4a62a 0 46%,#222 46% 54%,#f2f2f2 54%)}
+#ball.fly{transition:transform .55s cubic-bezier(.3,.6,.4,1);pointer-events:none}
+#devBtn,#cookieBtn{position:absolute;bottom:44px;width:62px;height:62px;border-radius:50%;background:#fff;color:#2d6fb8;font-size:11px;padding:0;box-shadow:0 2px 6px #0004;line-height:1.3}
+#devBtn{right:18px}#cookieBtn{left:18px}#cookieBtn.on{background:#ffd35c;color:#5a3d00}
+#hint{position:absolute;left:0;right:0;bottom:128px;text-align:center;color:#245;font-size:12px}
+#detailSpine{height:260px;flex-shrink:0;background:radial-gradient(circle at 50% 80%,#2c3a52,transparent 70%)}
+/* ===== 方舟風格覆寫：黑灰底、黃色重點、青色光、切角、英文小標 ===== */
+:root{--ak-y:#ffd400;--ak-c:#23d1ff;--ak-k:#16181b;--ak-k2:#24272b;--ak-w:#f1f1ee;--cut:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+body,button{font-family:"Novecento","Bender","Microsoft JhengHei",sans-serif}
+.en{display:block;font:600 9px/1 Consolas,monospace;letter-spacing:2px;color:var(--ak-y);opacity:.85}
+#radtxt{background:var(--ak-k);border-left:3px solid var(--ak-y);border-radius:0;clip-path:var(--cut);padding:5px 12px 5px 9px;letter-spacing:.5px}
+#compass{background:var(--ak-k);border:2px solid #fff3;box-shadow:0 0 0 2px var(--ak-k)}
+#compass i{border-bottom-color:var(--ak-y)}#compass i::after{border-top-color:#777}
+#avatar .pic{border-radius:0;border:2px solid var(--ak-w);clip-path:var(--cut);background-color:#2b3038;box-shadow:none;outline:none}
+#avatar .lvb{right:auto;left:0;bottom:0;background:var(--ak-y);color:#111;border-radius:0;font:700 13px Consolas,monospace;padding:1px 6px}
+#avatar .nm{font-weight:700;letter-spacing:1px}
+#avatar .xp{background:#0007;border-radius:0;height:4px}#avatar .xp i{background:var(--ak-c)}
+#menuBtn{background:var(--ak-k);border:3px solid var(--ak-w);box-shadow:0 0 0 3px var(--ak-k),0 4px 12px #0008}
+#menuBtn::before{content:'';position:absolute;inset:14px;border:2px solid var(--ak-w);transform:rotate(45deg)}
+#menuBtn::after{left:30px;top:30px;width:10px;height:10px;background:var(--ak-y)}
+#near{background:#16181be8;color:var(--ak-w);border-radius:0;clip-path:var(--cut);border-top:2px solid var(--ak-y);box-shadow:none}
+#near .t{color:var(--ak-w)}#near .l{color:#cfd2d6}
+#pad button{background:#16181bcc;color:var(--ak-w);border-radius:0;transform:rotate(45deg) scale(.8)}#pad button{font-size:0}
+#pad button::after{content:'';display:block;margin:auto;width:8px;height:8px;border-top:2px solid var(--ak-y);border-left:2px solid var(--ak-y);transform:rotate(var(--r,45deg))}
+#pad button[data-d="0,1"]{--r:0deg}#pad button[data-d="0,-1"]{--r:180deg}#pad button[data-d="-1,0"]{--r:-90deg}#pad button[data-d="1,0"]{--r:90deg}
+#msg{background:var(--ak-k);border-left:3px solid var(--ak-y);border-radius:0;clip-path:var(--cut)}
+.panel{background:#121417f2}
+.panel header{background:var(--ak-k);border-bottom:2px solid var(--ak-y)}
+.panel header b{letter-spacing:1px}
+.panel header button,button.alt{background:transparent;border:1px solid #fff5;border-radius:0}
+button{border-radius:0}
+.row{background:var(--ak-k2);border-radius:0;border-left:3px solid #444;clip-path:var(--cut)}
+.row:hover{border-left-color:var(--ak-y)}
+.cls{background:var(--ak-w);color:#111;border-radius:0;font-weight:700}
+.cp{color:var(--ak-c);font-family:Consolas,monospace}
+.dex{background:var(--ak-k2);border-radius:0;clip-path:var(--cut)}
+#menu{background:#101214f0;color:var(--ak-w)}
+#menu .opts button{background:var(--ak-k2);color:var(--ak-w);border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);width:96px;height:96px;box-shadow:none;font-size:13px}
+#menu .opts button span{color:var(--ak-y);font-size:20px}
+#menu .opts button:hover{background:#33373d}
+#menuClose{background:var(--ak-y);color:#111;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);width:62px;height:62px}
+#catch{background:radial-gradient(ellipse at 50% 62%,#3a4048 0,#1b1e22 55%,#0e1012 100%)}
+#catch .stage::before{content:'';position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+#catch .stage::after{content:'CONTAINMENT';position:absolute;left:14px;bottom:150px;font:700 34px/1 Consolas,monospace;color:#ffffff0c;letter-spacing:4px;pointer-events:none}
+#cinfo{color:var(--ak-w);text-shadow:none}#cinfo .cpv{color:#aab}#cinfo .cpv b{color:var(--ak-c);font-family:Consolas,monospace}
+#ring{border-color:var(--ak-c);box-shadow:0 0 10px var(--ak-c)}#target{border-color:var(--ak-y)}
+#runBtn{background:var(--ak-k);color:var(--ak-w);border:1px solid #fff5;border-radius:0}
+#hint{color:#99a}
+#ball{border-radius:50%;background:radial-gradient(circle,var(--ak-c) 0 7px,#0b0d0f 8px 15px,#3a3f46 16px 19px,transparent 20px),conic-gradient(from 45deg,#2a2e33 0 25%,#1a1d21 0 50%,#2a2e33 0 75%,#1a1d21 0);border:3px solid var(--ak-w);box-shadow:0 0 14px #23d1ff66}
+#ball.k2{background:radial-gradient(circle,var(--ak-y) 0 7px,#0b0d0f 8px 15px,#3a3f46 16px 19px,transparent 20px),conic-gradient(from 45deg,#2a2e33 0 25%,#1a1d21 0 50%,#2a2e33 0 75%,#1a1d21 0);box-shadow:0 0 14px #ffd40066}
+#ball.k3{background:radial-gradient(circle,#ff5a5a 0 7px,#0b0d0f 8px 15px,#3a3f46 16px 19px,transparent 20px),conic-gradient(from 45deg,#2a2e33 0 25%,#1a1d21 0 50%,#2a2e33 0 75%,#1a1d21 0);box-shadow:0 0 14px #ff5a5a66}
+#devBtn,#cookieBtn{background:var(--ak-k);color:var(--ak-w);border:1px solid #fff4;border-radius:0;clip-path:var(--cut)}
+#cookieBtn.on{background:var(--ak-y);color:#111}
+/* 補給站：黑色基座＋青色源石菱形 */
+.stn i{background:linear-gradient(#3a3f46,#16181b);width:5px}
+.stn b{background:linear-gradient(135deg,#7ff0ff,#13a6d8 60%,#0a5f86);border:2px solid #16181b;border-radius:2px;box-shadow:0 0 14px #23d1ff}
+.stn.cd b{background:linear-gradient(135deg,#9aa0a8,#4a4f57);box-shadow:none}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="map"></div>
+<canvas id="fx"></canvas>
+<div id="radtxt" class="hud"></div>
+<div id="compass" class="hud" title="朝北"><i id="needle"></i></div>
+<div id="msg"></div>
+<div id="pad"><span></span><button data-d="0,1">▲</button><span></span><button data-d="-1,0">◀</button><span></span><button data-d="1,0">▶</button><span></span><button data-d="0,-1">▼</button><span></span></div>
+<div id="avatar" class="hud"><div class="pic"><span class="lvb" id="lv">1</span></div><div><div class="nm"><span class="en">DOCTOR</span>博士</div><div class="xp"><i id="xpfill"></i></div></div></div>
+<div id="menuBtn" class="hud"></div>
+<div id="near" class="hud"><div class="t"><span class="en">NEARBY</span>附近訊號</div><div class="l" id="nearList"></div></div>
+
+<div id="menu" class="panel"><div class="opts">
+ <button id="opsBtn"><span>◆</span>幹員</button><button id="dexBtn"><span>▤</span>圖鑑</button><button id="bagBtn"><span>▣</span>背包</button>
+ <button id="nearBtn"><span>◎</span>附近</button><button id="gpsBtn"><span>⌖</span><em id="gpsTxt" style="font-style:normal">定位</em></button><button id="meBtn"><span>☺</span>博士</button></div>
+ <button id="menuClose" onclick="closePanel()">✕</button></div>
+<div id="catch" class="panel"><div class="stage" id="cstage"><div id="target"></div><div id="ring"></div>
+ <div id="cinfo"></div><button id="runBtn">✕</button><div id="hint">按住收容裝置往上滑丟出</div>
+ <button id="cookieBtn"></button><div id="ball"></div><button id="devBtn"></button></div></div>
+<div id="list" class="panel"><header><b id="ltitle"></b><select id="sortSel" style="display:none"><option value="cp">依作戰值</option><option value="r">依星級</option><option value="t">依時間</option></select><button class="alt" onclick="closePanel()">關閉</button></header><div class="body" id="lbody"></div></div>
+<div id="detail" class="panel"><header><b id="dtitle"></b><button class="alt" onclick="openOps()">返回</button></header><div id="detailSpine"></div><div class="body" id="dbody"></div></div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="assets/ops.js"></script>
+<script src="vendor/spine-webgl-3.8.js"></script>
+<script>
+'use strict';
+// ================= 幹員資料 =================
+// 官方幹員名單（assets/ops.js，由 character_table 產生）：[id, 名稱, 星級, 職業]
+const OPS=window.OPS_DATA.map(([id,n,r,c])=>({id,n,r,c}));
+const OPMAP=Object.fromEntries(OPS.map(o=>[o.id,o]));
+// 星級：出現權重、基礎捕獲率、逃跑率、作戰值基礎
+const RAR={1:{w:6,catch:.8,flee:.03,base:160},2:{w:12,catch:.7,flee:.05,base:220},3:{w:45,catch:.55,flee:.08,base:300},4:{w:26,catch:.38,flee:.14,base:420},5:{w:11,catch:.22,flee:.22,base:560},6:{w:2,catch:.11,flee:.32,base:720}};
+const CLASSMUL={'先鋒':[1,1,.9],'近衛':[1.15,.95,1],'重裝':[.8,1.3,1.2],'狙擊':[1.15,.85,.85],'術師':[1.25,.8,.8],'醫療':[.85,1,.95],'輔助':[.9,1,.95],'特種':[1.05,1,.9]};
+const ITEMS={dev:{n:'收容裝置',mul:1},dev2:{n:'高級收容裝置',mul:1.6},dev3:{n:'特級收容裝置',mul:2.2},cookie:{n:'信賴餅乾',d:'下一次投擲捕獲率 ×1.5'}};
+
+// ================= 數值 =================
+const radiusOf=L=>Math.min(500,80+15*(L-1));          // 偵測範圍（公尺）
+const xpNeed=L=>Math.round(300*Math.pow(L,1.6));       // 升到下一級所需
+const SPIN_RANGE=60;                                   // 補給站互動距離
+const SPAWN_CELL=.0015, STATION_CELL=.003, SLOT_MIN=15; // 約 160 公尺、330 公尺、15 分鐘換一批
+function cpOf(m){const o=OPMAP[m.id],b=RAR[o.r].base,k=CLASSMUL[o.c];
+ const a=(b*k[0]+m.iv[0]*12),d=(b*k[1]+m.iv[1]*12),h=(b*k[2]+m.iv[2]*12);
+ return Math.max(10,Math.floor(Math.sqrt(a*a*d*h)/1000*(0.3+0.07*m.lv)));}
+
+// ================= 存檔 =================
+const KEY='rhodesCatch.v1';
+const newSave=()=>({lv:1,xp:0,items:{dev:20,dev2:0,dev3:0,cookie:0},ops:[],seen:{},caught:{},gone:{},stations:{},recs:0,uid:1,pos:[25.0478,121.5170],gps:false});
+let S=Object.assign(newSave(),JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+setInterval(save,4000);
+
+// ================= 亂數（同地點同時段結果固定） =================
+function hash(...a){let h=2166136261;for(const v of a){const s=String(v);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}}return h>>>0}
+function rng(seed){let s=seed||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000}}
+const dist=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t;const x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const slotNow=()=>Math.floor(Date.now()/60000/SLOT_MIN);
+function pickOp(R,L){const bonus=Math.min(1.5,L/20);const w={1:RAR[1].w,2:RAR[2].w,3:RAR[3].w,4:RAR[4].w*(1+bonus*.3),5:RAR[5].w*(1+bonus*.6),6:RAR[6].w*(1+bonus)};
+ const tot=w[1]+w[2]+w[3]+w[4]+w[5]+w[6];let x=R()*tot,r=1;for(r=1;r<=6;r++){x-=w[r];if(x<=0)break}r=Math.min(r,6);
+ const pool=OPS.filter(o=>o.r===r);return pool[Math.floor(R()*pool.length)];}
+// 某格子的幹員：每 15 分鐘換一批，每格 1～3 隻
+function spawnsIn(cx,cy,slot){const R=rng(hash('sp',cx,cy,slot));const n=1+Math.floor(R()*3);const out=[];
+ for(let i=0;i<n;i++){const lat=(cy+R())*SPAWN_CELL,lng=(cx+R())*SPAWN_CELL;const o=pickOp(R,S.lv);
+  out.push({key:`${cx}:${cy}:${slot}:${i}`,lat,lng,op:o,iv:[0,0,0].map(()=>Math.floor(R()*16)),lv:Math.max(1,Math.min(S.lv,1+Math.floor(R()*S.lv)))})}
+ return out;}
+// 補給站：每格（約 330 公尺）保證 1～3 個，位置永久固定
+const ST_NAMES=['企鵝物流配送點','可露希爾商店','羅德島移動補給點','龍門近衛局崗哨','源石研究前哨','黑鋼國際聯絡處','萊茵生命聯絡站','叙拉古中轉站','炎國驛站','卡西米爾補給亭'];
+function stationsIn(cx,cy){const R=rng(hash('st',cx,cy));const n=1+(R()<.5?1:0)+(R()<.2?1:0);const out=[];
+ for(let i=0;i<n;i++)out.push({key:`${cx}:${cy}:${i}`,lat:(cy+.1+R()*.8)*STATION_CELL,lng:(cx+.1+R()*.8)*STATION_CELL,name:ST_NAMES[Math.floor(R()*ST_NAMES.length)]});
+ return out;}
+
+// ================= 地圖（MapLibre 向量圖磚＋自訂配色，傾斜鏡頭、玩家置中） =================
+const MAPSTYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+ sources:{omt:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenStreetMap © OpenFreeMap'}},
+ layers:[
+  {id:'bg',type:'background',paint:{'background-color':'#c9ccc3'}},
+  {id:'landuse',type:'fill',source:'omt','source-layer':'landuse',paint:{'fill-color':['match',['get','class'],['residential','suburb','neighbourhood'],'#c2c5bc',['commercial','retail','industrial'],'#b9bcb5','#bfc4b6'],'fill-opacity':.9}},
+  {id:'park',type:'fill',source:'omt','source-layer':'park',paint:{'fill-color':'#9db58f'}},
+  {id:'landcover',type:'fill',source:'omt','source-layer':'landcover',paint:{'fill-color':['match',['get','class'],'wood','#8fa883','sand','#ddd3b0','#a9ba9b'],'fill-opacity':.85}},
+  {id:'water',type:'fill',source:'omt','source-layer':'water',paint:{'fill-color':'#7aa7bd'}},
+  {id:'waterway',type:'line',source:'omt','source-layer':'waterway',paint:{'line-color':'#7aa7bd','line-width':3}},
+  {id:'bld',type:'fill',source:'omt','source-layer':'building',minzoom:15,paint:{'fill-color':'#a7aca5','fill-opacity':.7,'fill-outline-color':'#8d928b'}},
+  {id:'road-case',type:'line',source:'omt','source-layer':'transportation',filter:['!in','class','rail','transit','ferry'],layout:{'line-cap':'round','line-join':'round'},
+   paint:{'line-color':'#5d6268','line-width':['interpolate',['exponential',1.6],['zoom'],14,['match',['get','class'],['motorway','trunk','primary'],7,['secondary','tertiary'],5,['path','track'],2,3.5],19,['match',['get','class'],['motorway','trunk','primary'],60,['secondary','tertiary'],44,['path','track'],10,30]]}},
+  {id:'road',type:'line',source:'omt','source-layer':'transportation',filter:['!in','class','rail','transit','ferry'],layout:{'line-cap':'round','line-join':'round'},
+   paint:{'line-color':['match',['get','class'],['motorway','trunk','primary'],'#f3eedc',['path','track'],'#dcdcd4','#eceee8'],'line-width':['interpolate',['exponential',1.6],['zoom'],14,['match',['get','class'],['motorway','trunk','primary'],5,['secondary','tertiary'],3.6,['path','track'],1.2,2.4],19,['match',['get','class'],['motorway','trunk','primary'],52,['secondary','tertiary'],38,['path','track'],7,25]]}},
+  {id:'rad-fill',type:'fill',source:'rad',paint:{'fill-color':'#23d1ff','fill-opacity':.07}},
+  {id:'rad-line',type:'line',source:'rad',paint:{'line-color':'#23d1ff','line-width':2,'line-opacity':.85}},
+  {id:'spin-line',type:'line',source:'spin',paint:{'line-color':'#ffd400','line-width':2,'line-dasharray':[2,2],'line-opacity':.7}},
+ ]};
+const circleGeo=(c,r)=>{const pts=[],k=r/111320;for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push([c[1]+Math.cos(a)*k/Math.cos(c[0]*Math.PI/180),c[0]+Math.sin(a)*k])}return{type:'Feature',geometry:{type:'Polygon',coordinates:[pts]}}};
+MAPSTYLE.sources.rad={type:'geojson',data:circleGeo(S.pos,radiusOf(S.lv))};MAPSTYLE.sources.spin={type:'geojson',data:circleGeo(S.pos,SPIN_RANGE)};
+const map=new maplibregl.Map({container:'map',style:MAPSTYLE,center:[S.pos[1],S.pos[0]],zoom:16.7,pitch:55,bearing:0,maxPitch:70,minZoom:15.5,maxZoom:18.5,
+ dragPan:false,dragRotate:false,pixelRatio:Math.min(1.5,devicePixelRatio||1),fadeDuration:0,touchZoomRotate:true,doubleClickZoom:false,attributionControl:{compact:true}});
+map.touchZoomRotate.disableRotation();
+// 拖曳左右＝旋轉視角、上下＝調整傾斜；點一下（沒拖曳）＝模擬模式下走過去
+(()=>{const el=map.getCanvasContainer();let st=null;
+ el.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,b:map.getBearing(),p:map.getPitch(),moved:false}});
+ addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>6)st.moved=true;
+  if(st.moved){map.setBearing(st.b-dx*.35);map.setPitch(Math.max(35,Math.min(70,st.p-dy*.25)))}});
+ addEventListener('pointerup',e=>{if(st&&!st.moved&&e.target.closest('#map')&&!e.target.closest('.hit,.stn')&&!S.gps){const ll=map.unproject([e.clientX,e.clientY]);walkTarget=[ll.lat,ll.lng]}st=null});})();
+let visible=[],nearbyCnt=0;
+const markers=new Map();   // key → Marker（只在集合改變時增刪）
+function syncMarkers(want){for(const [k,m] of markers)if(!want.has(k)){m.remove();markers.delete(k)}
+ for(const [k,f] of want)if(!markers.has(k))markers.set(k,f());}
+let lastCells='';
+function refreshWorld(){
+ const pos=S.pos,rad=radiusOf(S.lv),slot=slotNow();visible=[];nearbyCnt=0;const want=new Map();
+ const cs=Math.ceil(rad*2/111000/SPAWN_CELL)+1,cx0=Math.floor(pos[1]/SPAWN_CELL),cy0=Math.floor(pos[0]/SPAWN_CELL);
+ for(let dx=-cs;dx<=cs;dx++)for(let dy=-cs;dy<=cs;dy++)for(const s of spawnsIn(cx0+dx,cy0+dy,slot)){
+  if(S.gone[s.key])continue;const d=dist(pos,[s.lat,s.lng]);
+  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;
+   want.set('o'+s.key,()=>{const el=document.createElement('div');el.className='hit';el.onclick=()=>startCatch(s);return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([s.lng,s.lat]).addTo(map)});}
+  else if(d<=rad*2)nearbyCnt++;}
+ const ss=3,sx=Math.floor(pos[1]/STATION_CELL),sy=Math.floor(pos[0]/STATION_CELL);
+ for(let dx=-ss;dx<=ss;dx++)for(let dy=-ss;dy<=ss;dy++)for(const st of stationsIn(sx+dx,sy+dy)){
+  const cd=(S.stations[st.key]||0)>Date.now();
+  want.set('s'+st.key+cd,()=>{const el=document.createElement('div');el.className='stn'+(cd?' cd':'');el.title=st.name;el.innerHTML='<s></s><i></i><b></b>';el.onclick=()=>spin(st);
+   return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([st.lng,st.lat]).addTo(map)});}
+ syncMarkers(want);
+ if(map.getSource('rad')){map.getSource('rad').setData(circleGeo(pos,rad));map.getSource('spin').setData(circleGeo(pos,SPIN_RANGE))}
+ hud();
+}
+// 移動
+let walking=0;
+function moveTo(lat,lng,follow=true){S.pos=[lat,lng];walking=performance.now();if(follow)map.jumpTo({center:[lng,lat]});refreshWorld();}
+let walkTarget=null;
+document.querySelectorAll('#pad button[data-d]').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.d.split(',').map(Number);
+ const a=-map.getBearing()*Math.PI/180,ex=x*Math.cos(a)-y*Math.sin(a),ny=x*Math.sin(a)+y*Math.cos(a);
+ walkTarget=null;moveTo(S.pos[0]+ny*20/111000,S.pos[1]+ex*20/(111000*Math.cos(S.pos[0]*Math.PI/180)));});
+// 模擬走路：每一幀平滑移動（約 8.4 公尺/秒＝加速），世界資料每移動 6 公尺才重算一次
+const MAXSPR=18;let lastRefreshPos=null;
+function walkStep(dt){if(!walkTarget||S.gps)return;const d=dist(S.pos,walkTarget),step=8.4*dt;
+ const p=d<=step?walkTarget:[S.pos[0]+(walkTarget[0]-S.pos[0])*step/d,S.pos[1]+(walkTarget[1]-S.pos[1])*step/d];
+ if(d<=step)walkTarget=null;
+ S.pos=p;walking=performance.now();map.jumpTo({center:[p[1],p[0]]});
+ if(!lastRefreshPos||dist(lastRefreshPos,p)>6||!walkTarget){lastRefreshPos=p;refreshWorld();}}
+map.on('load',refreshWorld);
+// GPS
+let watchId=null,lastFix=null;
+function setGps(on){S.gps=on;$('gpsTxt').textContent=on?'定位：GPS':'定位：模擬';$('pad').style.visibility=on?'hidden':'';
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+ if(!on){toast('模擬走路：點地圖或用方向鍵移動');return}
+ if(!navigator.geolocation){toast('這個瀏覽器不能定位');setGps(false);return}
+ watchId=navigator.geolocation.watchPosition(p=>{const now=[p.coords.latitude,p.coords.longitude],t=Date.now();
+  if(lastFix){const v=dist(lastFix.p,now)/Math.max(1,(t-lastFix.t)/1000);if(v>8.5){toast('移動太快，暫停收容（請勿在騎車或開車時遊玩）');lastFix={p:now,t};return}}
+  lastFix={p:now,t};moveTo(now[0],now[1]);},()=>{toast('無法取得定位，改用模擬走路');setGps(false)},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});}
+$('gpsBtn').onclick=()=>setGps(!S.gps);
+setInterval(()=>{refreshWorld()},60000);
+
+// ================= 補給站 =================
+function spin(st){const d=dist(S.pos,[st.lat,st.lng]);
+ if(d>SPIN_RANGE){toast(`${st.name}：距離 ${Math.round(d)} 公尺，需在 ${SPIN_RANGE} 公尺內`);return}
+ const cd=S.stations[st.key]||0;if(cd>Date.now()){toast(`${st.name}：${Math.ceil((cd-Date.now())/60000)} 分鐘後可再補給`);return}
+ const R=rng(hash(st.key,Date.now()));const got={dev:3+Math.floor(R()*3)};
+ if(S.lv>=5&&R()<.5)got.dev2=1+Math.floor(R()*2);if(S.lv>=12&&R()<.25)got.dev3=1;if(R()<.3)got.cookie=1;
+ for(const k in got)S.items[k]=(S.items[k]||0)+got[k];
+ S.stations[st.key]=Date.now()+5*60000;addXp(50);
+ toast(`${st.name}：`+Object.entries(got).map(([k,v])=>ITEMS[k].n+'×'+v).join('、')+'，經驗 +50');refreshWorld();save();}
+
+// ================= 經驗 =================
+function addXp(v){S.xp+=v;let up=false;while(S.xp>=xpNeed(S.lv)&&S.lv<40){S.xp-=xpNeed(S.lv);S.lv++;up=true}
+ if(up){toast(`升到 Lv${S.lv}！偵測範圍 ${radiusOf(S.lv)} 公尺`);refreshWorld()}hud();}
+function appW(){return $('app').clientWidth}function appH(){return $('app').clientHeight}
+function hud(){$('lv').textContent=S.lv;$('xpfill').style.width=(S.xp/xpNeed(S.lv)*100)+'%';
+ const near=[...visible].sort((a,b)=>b.op.r-a.op.r).slice(0,3);
+ $('nearList').innerHTML=near.length?near.map(s=>`<div class="l"><span class="star">${'★'.repeat(s.op.r)}</span> ${s.op.n}</div>`).join(''):'<div class="l">範圍內沒有幹員</div>';
+ $('radtxt').textContent=`偵測 ${radiusOf(S.lv)}m・範圍內 ${visible.length}`;}
+function hudOld(){
+ $('xpbar').firstChild.style.width=(S.xp/xpNeed(S.lv)*100)+'%';
+ $('radtxt').innerHTML=`偵測 ${radiusOf(S.lv)}m<br>範圍內 ${visible.length}`;}
+
+// ================= Spine 繪製 =================
+const fx=$('fx');const gl=fx.getContext('webgl',{alpha:true,premultipliedAlpha:true});
+const sctx=new spine.webgl.ManagedWebGLRenderingContext(gl);const sr=new spine.webgl.SceneRenderer(fx,sctx,true);
+const skelData={},loading={},insts={};
+function loadSkel(id){if(skelData[id]||loading[id])return;loading[id]=1;
+ const am=new spine.webgl.AssetManager(sctx,`assets/spine/${id}/`);am.loadBinary(id+'.skel');am.loadTextureAtlas(id+'.atlas');
+ const w=()=>{if(am.isLoadingComplete()){const bin=new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(am.get(id+'.atlas')));
+  const data=bin.readSkeletonData(am.get(id+'.skel'));const sk=new spine.Skeleton(data);sk.setToSetupPose();sk.updateWorldTransform();
+  const off=new spine.Vector2(),size=new spine.Vector2();sk.getBounds(off,size,[]);skelData[id]={data,h:size.y,bottom:off.y,cx:off.x+size.x/2};}
+  else if(am.hasErrors())console.warn('載入失敗',id);else setTimeout(w,40)};w();}
+function inst(key,id){if(insts[key])return insts[key];const d=skelData[id];if(!d){loadSkel(id);return null}
+ const sk=new spine.Skeleton(d.data),st=new spine.AnimationState(new spine.AnimationStateData(d.data));
+ const names=d.data.animations.map(a=>a.name);const pick=n=>names.find(x=>x===n)||names.find(x=>x.startsWith(n));
+ st.setAnimation(0,pick('Idle')||pick('Default')||names[0],true);st.update(Math.random()*2);
+ return insts[key]={sk,st,d,pick,used:0};}
+function play(key,anim,loop,then){const i=insts[key];if(!i)return;const a=i.pick(anim);if(!a)return;i.st.setAnimation(0,a,loop);if(then){const t=i.pick(then);if(t)i.st.addAnimation(0,t,true,0)}}
+let draws=[];  // 每幀要畫的 {key,id,x,y,h,face}
+const PLAYER='char_002_amiya';   // 玩家化身（之後可換）
+let lastT=performance.now(),frame=0;
+function render(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;frame++;
+ walkStep(dt);
+ const dpr=Math.min(1.5,devicePixelRatio||1),W=appW(),H=appH();
+ if(fx.width!==Math.round(W*dpr)||fx.height!==Math.round(H*dpr)){fx.width=Math.round(W*dpr);fx.height=Math.round(H*dpr)}
+ draws=[];
+ if(curPanel==='catch'&&catching)draws.push({key:'c:'+catching.key,id:catching.op.id,x:W/2,y:H*.6,h:H*.26});
+ else if(curPanel==='detail'&&detailOp){const r=$('detailSpine').getBoundingClientRect(),a=$('app').getBoundingClientRect();draws.push({key:'d:'+detailOp.uid,id:detailOp.id,x:W/2,y:r.bottom-a.top-14,h:r.height*.8});}
+ else if(!curPanel){const per=y=>Math.max(.35,Math.min(1.25,.25+y/H));  // 越遠越小
+  const near=[];for(const s of visible){const p=map.project([s.lng,s.lat]);if(p.x<-40||p.y<H*.12||p.x>W+40||p.y>H+60)continue;near.push({key:s.key,id:s.op.id,x:p.x,y:p.y,h:44*per(p.y),d:(p.x-W/2)**2+(p.y-H*.55)**2});}
+  near.sort((a,b)=>a.d-b.d);draws.push(...near.slice(0,MAXSPR));   // 同時最多畫 MAXSPR 位，離玩家近的優先
+  const me=map.project([S.pos[1],S.pos[0]]);draws.push({key:'me',id:PLAYER,x:me.x,y:me.y,h:64*per(me.y),me:1});}
+ draws.sort((a,b)=>a.y-b.y);
+ gl.viewport(0,0,fx.width,fx.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ const cam=sr.camera;cam.position.x=W/2;cam.position.y=H/2;cam.viewportWidth=W;cam.viewportHeight=H;cam.update();
+ sr.begin();
+ for(const d of draws){const i=inst(d.key,d.id);if(!i)continue;i.used=frame;
+  if(d.me){const mv=performance.now()-walking<600,want=mv?(i.pick('Move')||i.pick('Idle')):i.pick('Idle');if(want&&i.cur!==want){i.cur=want;i.st.setAnimation(0,want,true)}}i.st.update(dt);i.st.apply(i.sk);
+  const sc=d.h/Math.max(1,i.d.h);i.sk.scaleX=sc;i.sk.scaleY=sc;i.sk.x=d.x-i.d.cx*sc;i.sk.y=(H-d.y)-i.d.bottom*sc;
+  i.sk.updateWorldTransform();sr.drawSkeleton(i.sk,true);}
+ sr.end();
+ if(frame%300===0)for(const k in insts)if(frame-insts[k].used>300)delete insts[k];
+ // 收容圈
+ if(curPanel==='catch')ringTick(dt);
+ requestAnimationFrame(render);}
+requestAnimationFrame(render);
+
+// ================= 收容 =================
+let catching=null,ringR=1,ringDir=-1,curDev='dev',useCookie=false,busy=false;
+function startCatch(s){if(dist(S.pos,[s.lat,s.lng])>radiusOf(S.lv)){toast('超出偵測範圍');return}
+ catching=s;busy=false;useCookie=false;showPanel('catch');ringR=1;
+ const o=s.op;$('cinfo').innerHTML=`<div class="cpv">作戰值 <b>${cpOf({id:o.id,iv:s.iv,lv:s.lv})}</b></div><b>${o.n}</b><br><span class="star">${'★'.repeat(o.r)}</span> <span class="cls">${o.c}</span>`;
+ if(!S.items[curDev])curDev=['dev','dev2','dev3'].find(k=>S.items[k])||'dev';resetBall();devLabel();}
+function devLabel(){$('devBtn').innerHTML=`${ITEMS[curDev].n.replace('收容裝置','')||'一般'}<br>裝置×${S.items[curDev]||0}`;
+ $('ball').className=curDev==='dev2'?'k2':curDev==='dev3'?'k3':'';
+ $('cookieBtn').innerHTML=`信賴餅乾<br>×${S.items.cookie||0}`;$('cookieBtn').classList.toggle('on',useCookie);}
+$('devBtn').onclick=()=>{const ks=['dev','dev2','dev3'].filter(k=>S.items[k]);if(!ks.length)return;curDev=ks[(ks.indexOf(curDev)+1)%ks.length];devLabel()};
+$('cookieBtn').onclick=()=>{if(!S.items.cookie){toast('沒有信賴餅乾');return}useCookie=!useCookie;devLabel()};
+function ringTick(dt){if(busy)return;ringR+=ringDir*dt*.7;if(ringR<.18){ringR=.18;ringDir=1}if(ringR>1){ringR=1;ringDir=-1}
+ const size=appW()*.62*ringR;const r=$('ring');r.style.width=r.style.height=size+'px';
+ r.style.borderColor=ringR<.35?'#6f6':ringR<.6?'#ffd400':'#23d1ff';}
+// 往上滑丟出收容裝置
+function resetBall(){const b=$('ball');b.classList.remove('fly');b.style.transform='';b.style.opacity=1;}
+(()=>{const b=$('ball');let st=null;
+ b.addEventListener('pointerdown',e=>{if(busy)return;st={x:e.clientX,y:e.clientY,t:performance.now()};b.setPointerCapture(e.pointerId)});
+ b.addEventListener('pointermove',e=>{if(st)b.style.transform=`translate(${e.clientX-st.x}px,${Math.min(0,e.clientY-st.y)}px)`});
+ b.addEventListener('pointerup',e=>{if(!st)return;const dy=e.clientY-st.y,dx=e.clientX-st.x;st=null;
+  if(dy<-70)throwBall(dx);else b.style.transform='';});})();
+function throwBall(dx=0){if(busy||!catching)return;if(!S.items[curDev]){toast('沒有收容裝置了，去補給站補充');resetBall();return}
+ const b=$('ball'),miss=Math.abs(dx)>appW()*.35;b.classList.add('fly');
+ const up=-(b.offsetTop-$('cstage').clientHeight*.5+42);b.style.transform=`translate(${dx*.6}px,${up}px) scale(.45)`;
+ if(miss){busy=true;S.items[curDev]--;toast('沒丟中！');setTimeout(()=>{busy=false;resetBall();devLabel()},700);return}
+ busy=true;S.items[curDev]--;const s=catching,o=s.op;setTimeout(()=>{b.style.opacity=0},550);
+ const q=ringR<.35?[2,'完美！']:ringR<.6?[1.5,'很好！']:[1,''];
+ let p=RAR[o.r].catch*ITEMS[curDev].mul*q[0]*(useCookie?1.5:1)*(1-Math.min(.4,s.lv/100));
+ if(useCookie){S.items.cookie--;useCookie=false}
+ p=Math.min(.97,p);const key='c:'+s.key;play(key,['Skill','Attack'],false,'Idle');
+ toast((q[1]?q[1]+' ':'')+'收容中…');
+ setTimeout(()=>{if(Math.random()<p){
+   const m={uid:S.uid++,id:o.id,iv:s.iv,lv:s.lv,t:Date.now()};S.ops.push(m);S.gone[s.key]=1;
+   const isNew=!S.caught[o.id];S.caught[o.id]=(S.caught[o.id]||0)+1;S.recs+=3;
+   addXp(100+Math.max(0,o.r-3)*100+(q[0]>1?50:0)+(isNew?500:0));
+   toast(`收容成功：${o.n}（作戰值 ${cpOf(m)}）${isNew?'　新幹員！':''}　作戰紀錄 +3`);closePanel();refreshWorld();
+  }else if(Math.random()<RAR[o.r].flee){S.gone[s.key]=1;toast(o.n+' 離開了…');closePanel();refreshWorld();}
+  else{toast('收容失敗，再試一次');busy=false;resetBall();devLabel();play(key,'Idle',true)}
+  save();},1500);}
+$('runBtn').onclick=()=>closePanel();
+
+// ================= 面板 =================
+let curPanel=null,detailOp=null;
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.style.display='none');curPanel=id;if(id)$(id).style.display='flex';
+ document.querySelectorAll('.hud,#pad').forEach(e=>e.style.display=id?'none':'');}
+function closePanel(){showPanel(null);catching=null;detailOp=null;}
+$('bagBtn').onclick=()=>{showPanel('list');$('ltitle').textContent='背包';$('sortSel').style.display='none';
+ $('lbody').innerHTML=Object.entries(ITEMS).map(([k,it])=>`<div class="row"><div class="f"><b>${it.n}</b><div style="color:#9ab;font-size:12px">${it.d||'捕獲率 ×'+it.mul}</div></div><b>×${S.items[k]||0}</b></div>`).join('')
+  +`<div class="row"><div class="f"><b>作戰紀錄</b><div style="color:#9ab;font-size:12px">收容或遣返幹員取得，用來強化幹員</div></div><b>×${S.recs}</b></div>`;};
+function openOps(){detailOp=null;showPanel('list');$('ltitle').textContent=`幹員（${S.ops.length}）`;$('sortSel').style.display='';
+ const k=$('sortSel').value;const arr=[...S.ops].sort((a,b)=>k==='cp'?cpOf(b)-cpOf(a):k==='r'?OPMAP[b.id].r-OPMAP[a.id].r||cpOf(b)-cpOf(a):b.t-a.t);
+ $('lbody').innerHTML=arr.length?arr.map(m=>{const o=OPMAP[m.id];return `<div class="row" onclick="openDetail(${m.uid})"><div class="f"><span class="star">${'★'.repeat(o.r)}</span> <b>${o.n}</b><br><span class="cls">${o.c}</span>Lv${m.lv}</div><span class="cp">${cpOf(m)}</span></div>`}).join(''):'<p style="color:#9ab">還沒有收容任何幹員。走到附近的幹員旁邊點一下吧。</p>';}
+$('opsBtn').onclick=openOps;$('sortSel').onchange=openOps;
+function openDetail(uid){const m=S.ops.find(x=>x.uid===uid);if(!m)return;detailOp=m;const o=OPMAP[m.id];showPanel('detail');
+ $('dtitle').innerHTML=`<span class="star">${'★'.repeat(o.r)}</span> ${o.n}`;
+ const cost=2+Math.floor(m.lv/5);
+ $('dbody').innerHTML=`<div style="text-align:center">作戰值 <span class="cp" style="font-size:28px">${cpOf(m)}</span><br><span class="cls">${o.c}</span> Lv${m.lv}（上限 Lv${S.lv+5}）</div>
+ <div class="row"><div class="f">潛質　攻擊 ${m.iv[0]}／防禦 ${m.iv[1]}／生命 ${m.iv[2]}（滿值 15）<br>評價：${['普通','不錯','優秀','完美'][Math.min(3,Math.floor((m.iv[0]+m.iv[1]+m.iv[2])/12))]}</div></div>
+ <div class="row"><div class="f">強化：消耗作戰紀錄 ${cost}（持有 ${S.recs}）</div><button ${S.recs<cost||m.lv>=S.lv+5?'disabled':''} onclick="powerUp(${uid})">強化</button></div>
+ <div class="row"><div class="f">遣返：回到羅德島，取得作戰紀錄 ${o.r-1}</div><button class="alt" onclick="release(${uid})">遣返</button></div>`;}
+function powerUp(uid){const m=S.ops.find(x=>x.uid===uid);const c=2+Math.floor(m.lv/5);if(S.recs<c||m.lv>=S.lv+5)return;S.recs-=c;m.lv++;save();openDetail(uid);play('d:'+uid,['Skill','Attack'],false,'Idle');}
+function release(uid){const m=S.ops.find(x=>x.uid===uid);if(!confirm(`確定遣返 ${OPMAP[m.id].n}（作戰值 ${cpOf(m)}）？`))return;S.recs+=OPMAP[m.id].r-1;S.ops=S.ops.filter(x=>x!==m);save();openOps();}
+$('dexBtn').onclick=()=>{showPanel('list');const c=Object.keys(S.caught).length;$('ltitle').textContent=`圖鑑（收容 ${c}／${OPS.length}）`;$('sortSel').style.display='none';
+ $('lbody').innerHTML='<div class="grid">'+OPS.map(o=>S.caught[o.id]?`<div class="dex"><span class="star">${'★'.repeat(o.r)}</span><br>${o.n}<br>×${S.caught[o.id]}</div>`:S.seen[o.id]?`<div class="dex" style="color:#889">${o.n}<br>（已發現）</div>`:`<div class="dex no">？？？</div>`).join('')+'</div>';};
+$('nearBtn').onclick=()=>{showPanel('list');$('ltitle').textContent='附近';$('sortSel').style.display='none';
+ $('lbody').innerHTML=`<p style="color:#9ab">偵測範圍 ${radiusOf(S.lv)} 公尺內（點地圖上的幹員收容）：</p>`+visible.map(s=>`<div class="row"><div class="f"><span class="star">${'★'.repeat(s.op.r)}</span> ${s.op.n} <span class="cls">${s.op.c}</span></div>${Math.round(dist(S.pos,[s.lat,s.lng]))}m</div>`).join('')
+ +`<p style="color:#9ab">範圍外還有約 ${nearbyCnt} 位幹員的訊號。等級越高，偵測範圍越大。</p>`;};
+
+// ================= 其他 =================
+function $(id){return document.getElementById(id)}
+let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',2600);}
+// 主畫面按鈕
+$('menuBtn').onclick=()=>showPanel('menu');
+$('near').onclick=()=>$('nearBtn').click();
+const openMe=()=>{showPanel('list');$('ltitle').textContent='博士';$('sortSel').style.display='none';
+ $('lbody').innerHTML=`<div class="row"><div class="f">等級 <b>${S.lv}</b><br>經驗 ${S.xp} / ${xpNeed(S.lv)}</div></div>
+ <div class="row"><div class="f">偵測範圍 <b>${radiusOf(S.lv)} 公尺</b><br>下一級 ${radiusOf(S.lv+1)} 公尺（上限 500）</div></div>
+ <div class="row"><div class="f">已收容 ${S.ops.length} 位・圖鑑 ${Object.keys(S.caught).length}／${OPS.length}</div></div>`;};
+$('avatar').onclick=openMe;$('meBtn').onclick=openMe;
+$('compass').onclick=()=>map.easeTo({bearing:0,duration:400});
+map.on('rotate',()=>{$('needle').style.transform=`rotate(${-map.getBearing()}deg)`});
+setGps(S.gps);refreshWorld();
+if(!S.ops.length&&!S.xp)toast('點地圖或用方向鍵走路；右下 GPS 可切換真實定位');
+window.RC={S,refreshWorld,moveTo,addXp,visible:()=>visible};
+</script>
+</body>
+</html>
