@@ -163,6 +163,11 @@ button{border-radius:0}
 .ic.g3,.ic.g4,.ic.g5,.ic.g6{border-radius:4px;padding:2px;box-sizing:border-box;background:#0006}
 .ic.g3{box-shadow:0 0 0 2px #9aa0a8}.ic.g4{box-shadow:0 0 0 2px #c58bff,0 0 6px #c58bff88}.ic.g5{box-shadow:0 0 0 2px #ffd400,0 0 8px #ffd40088}.ic.g6{box-shadow:0 0 0 2px #ff7a1a,0 0 12px #ff7a1aaa;background:#ff7a1a22}
 .rbar{height:5px;background:#fff2;margin-top:4px}.rbar i{display:block;height:100%;background:var(--ak-c)}
+#msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu .opts button:last-child:nth-child(3n+1){grid-column:2}
+#sortSel{background:var(--ak-k2,#22262b);color:#fff;border:1px solid #fff4;padding:4px 6px;font-size:13px}
+#tip{position:absolute;z-index:1300;display:none;width:220px;background:var(--ak-k);border-top:2px solid var(--ak-y);padding:8px 10px;box-shadow:0 4px 16px #000a;pointer-events:none}
+#tip b{font-size:14px}#tip span{float:right;color:var(--ak-y);font-size:12px}#tip p{margin:4px 0 0;color:#c8ccd2;font-size:12px;line-height:1.5}
+img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -207,30 +212,30 @@ const CLASSMUL={'先鋒':[1,1,.9],'近衛':[1.15,.95,1],'重裝':[.8,1.3,1.2],'�
 // 道具：名稱與圖示皆為方舟本家物品（item_table.json iconId）；kind 決定用途
 const CLS_CODE={'先鋒':'PIO','近衛':'GRD','重裝':'TNK','狙擊':'SNP','術師':'CST','醫療':'MED','輔助':'SUP','特種':'SPC'};
 const ITEMS={
- rec:    {n:'破損捕獵籠',  ic:'trap_452_xbcage', tier:1,kind:'dev',mul:1,   d:'用回收零件拼湊的捕獵籠，最基本的收容道具。'},
- gacha:  {n:'捕獵籠',     ic:'trap_452_xbcage', tier:2,kind:'dev',mul:1.5, d:'常規的捕獵籠，收容成功率 ×1.5。Lv8 起可從補給站取得。'},
- gacha10:{n:'全新捕獵籠',  ic:'trap_452_xbcage', tier:3,kind:'dev',mul:2,   d:'全新零件組裝的捕獵籠，收容成功率 ×2。Lv16 起可從補給站取得。'},
- classic:{n:'改量捕獵籠',  ic:'trap_452_xbcage', tier:4,kind:'dev',mul:99,  d:'經過高等改裝的捕獵籠，必定收容成功。只能從升級獎勵取得。'},
- ap10:   {n:'青菜蘿蔔罐頭',ic:'ap_supply_lt_100_2022_1',kind:'feed',d:'一份幹員家鄉的菜餚。下一次收容成功率 ×1.5。'},
- ap60:   {n:'荒地秘匣：安眠迷香',ic:'trap_418_smokebomb',kind:'feed',d:'讓周圍目標昏昏欲睡：判定圈縮放變慢，逃跑機率減半。'},
- ap100:  {n:'喀蘭炭烤肉排佐松露醬',ic:'ap_supply_lt_100_2022_3',kind:'feed',d:'一份幹員家鄉的菜餚。下一次收容成功率 ×2.5。'},
- gold3:  {n:'尋寶儀',      ic:'trap_453_xbbee',  kind:'feed',d:'偵察周圍的寶物。收容成功時，龍門幣與作戰記錄加倍。'},
- ap120:  {n:'可食用立方體',ic:'ap_supply_lt_100_2022_4',kind:'feed',d:'一份科學的結晶。收容成功率 ×1.8，成功時作戰記錄 ×2.5。只能從升級獎勵取得。'},
+ rec:    {n:'破損捕獵籠',  ic:'trap_452_xbcage', tier:1,kind:'dev',mul:1,   d:'基本的收容道具。'},
+ gacha:  {n:'捕獵籠',     ic:'trap_452_xbcage', tier:2,kind:'dev',mul:1.5, d:'收容成功率 ×1.5。Lv8 起可從補給站取得。'},
+ gacha10:{n:'全新捕獵籠',  ic:'trap_452_xbcage', tier:3,kind:'dev',mul:2,   d:'收容成功率 ×2。Lv16 起可從補給站取得。'},
+ classic:{n:'改量捕獵籠',  ic:'trap_452_xbcage', tier:4,kind:'dev',mul:99,  d:'必定收容成功。只能從升級獎勵取得。'},
+ ap10:   {n:'青菜蘿蔔罐頭',ic:'ap_supply_lt_100_2022_1',kind:'feed',d:'下一次收容成功率 ×1.5。'},
+ ap60:   {n:'荒地秘匣：安眠迷香',ic:'trap_418_smokebomb',kind:'feed',d:'判定圈縮放變慢，幹員逃跑機率減半。'},
+ ap100:  {n:'喀蘭炭烤肉排佐松露醬',ic:'ap_supply_lt_100_2022_3',kind:'feed',d:'下一次收容成功率 ×2.5。'},
+ gold3:  {n:'尋寶儀',      ic:'trap_453_xbbee',  kind:'feed',d:'收容成功時，龍門幣與作戰記錄加倍。'},
+ ap120:  {n:'可食用立方體',ic:'ap_supply_lt_100_2022_4',kind:'feed',d:'收容成功率 ×1.8，成功時作戰記錄 ×2.5。只能從升級獎勵取得。'},
  rc3:    {n:'初級招聘許可',ic:'TKT_RECRUIT',egg:3,kind:'egg',km:2, d:'放進公開招募位，走路 2 公里後招募到一位 ★1～3 幹員。'},
  rc4:    {n:'專業招聘許可', ic:'TKT_RECRUIT',egg:4,kind:'egg',km:5, d:'放進公開招募位，走路 5 公里後招募到一位 ★4 幹員。'},
  rc5:    {n:'資深招聘許可', ic:'TKT_RECRUIT',egg:5,kind:'egg',km:7, d:'放進公開招募位，走路 7 公里後招募到一位 ★5 幹員。'},
  rc6:    {n:'高級資深招聘許可', ic:'TKT_RECRUIT',egg:6,kind:'egg',km:10,d:'放進公開招募位，走路 10 公里後招募到一位 ★6 幹員。'},
- base:   {n:'草香粉',      ic:'trap_495_xbasmi', kind:'boost',d:'香氣飄散 30 分鐘，每分鐘吸引一位幹員到你附近。',min:30},
- try:    {n:'量大管飽甜品拼盤',ic:'ap_supply_lt_120_2025_2',kind:'lure',d:'能天使的甜點傑作。擺在補給站 30 分鐘，每 2 分鐘吸引一位幹員過來。',min:30},
+ base:   {n:'草香粉',      ic:'trap_495_xbasmi', kind:'boost',d:'30 分鐘內，每分鐘吸引一位幹員到你附近。',min:30},
+ try:    {n:'量大管飽甜品拼盤',ic:'ap_supply_lt_120_2025_2',kind:'lure',d:'放在補給站 30 分鐘，每 2 分鐘吸引一位幹員過來。',min:30},
  inst:   {n:'激勵劑',      ic:'trap_454_xbember',kind:'boost',d:'30 分鐘內獲得的經驗加倍。',min:30},
- shd:    {n:'赤金',        ic:'MTL_GOLD3',       kind:'boost',d:'送去貿易站換成龍門幣：30 分鐘內收容獲得的龍門幣 ×1.5。',min:30},
+ shd:    {n:'赤金',        ic:'MTL_GOLD3',       kind:'boost',d:'30 分鐘內收容獲得的龍門幣 ×1.5。',min:30},
 };
 for(const [c,k] of Object.entries(CLS_CODE)){ITEMS['chip1'+k]={n:c+'芯片',ic:`MTL_ASC_${k}1`,kind:'chip',d:`${c}幹員精英化階段 1 所需。`};
  ITEMS['chip2'+k]={n:c+'芯片組',ic:`MTL_ASC_${k}2`,kind:'chip',d:`4、5 星${c}幹員精英化階段 2 所需。`};
  ITEMS['chip3'+k]={n:c+'雙芯片',ic:`MTL_ASC_${k}3`,kind:'chip',d:`6 星${c}幹員精英化階段 2 所需。`};}
 const EGGS=['rc3','rc4','rc5','rc6'];
 const DEVS=['rec','gacha','gacha10','classic'],FEEDS=['ap10','ap60','ap100','gold3','ap120'];
-const icon=k=>`<img class="ic${ITEMS[k]&&ITEMS[k].tier?' t'+ITEMS[k].tier:''}${ITEMS[k]&&ITEMS[k].egg?' g'+ITEMS[k].egg:''}" src="assets/icon/${ITEMS[k]?ITEMS[k].ic:k}.png" alt="">`;
+const icon=k=>`<img data-k="${ITEMS[k]?k:''}" class="ic${ITEMS[k]&&ITEMS[k].tier?' t'+ITEMS[k].tier:''}${ITEMS[k]&&ITEMS[k].egg?' g'+ITEMS[k].egg:''}" src="assets/icon/${ITEMS[k]?ITEMS[k].ic:k}.png" alt="">`;
 const ELITE_MUL=[1,1.2,1.45];
 
 // ================= 數值 =================
@@ -314,14 +319,15 @@ const MAPSTYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack
 const circleGeo=(c,r)=>{const pts=[],k=r/111320;for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push([c[1]+Math.cos(a)*k/Math.cos(c[0]*Math.PI/180),c[0]+Math.sin(a)*k])}return{type:'Feature',geometry:{type:'Polygon',coordinates:[pts]}}};
 MAPSTYLE.sources.rad={type:'geojson',data:circleGeo(S.pos,radiusOf(S.lv))};MAPSTYLE.sources.spin={type:'geojson',data:circleGeo(S.pos,SPIN_RANGE)};
 const map=new maplibregl.Map({container:'map',style:MAPSTYLE,center:[S.pos[1],S.pos[0]],zoom:16.7,pitch:55,bearing:0,maxPitch:70,minZoom:15.5,maxZoom:18.5,
- dragPan:false,dragRotate:false,pixelRatio:Math.min(1.5,devicePixelRatio||1),fadeDuration:0,touchZoomRotate:true,doubleClickZoom:false,attributionControl:{compact:true}});
+ dragPan:false,dragRotate:false,pixelRatio:Math.min(matchMedia('(pointer:coarse)').matches?1.25:1.5,devicePixelRatio||1),fadeDuration:0,touchZoomRotate:true,doubleClickZoom:false,attributionControl:{compact:true}});
 map.touchZoomRotate.disableRotation();
 // 拖曳左右＝旋轉視角、上下＝調整傾斜；點一下（沒拖曳）＝模擬模式下走過去
 (()=>{const el=map.getCanvasContainer();let st=null;
  el.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,b:map.getBearing(),p:map.getPitch(),moved:false}});
  addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>6)st.moved=true;
   if(st.moved){map.setBearing(st.b-dx*.35);map.setPitch(Math.max(35,Math.min(70,st.p-dy*.25)))}});
- addEventListener('pointerup',e=>{if(st&&!st.moved&&e.target.closest('#map')&&!e.target.closest('.hit,.stn')&&!S.gps){const ll=map.unproject([e.clientX,e.clientY]);walkTarget=[ll.lat,ll.lng]}st=null});})();
+ addEventListener('pointerup',e=>{if(st&&!st.moved&&e.target.closest('#map')&&!e.target.closest('.hit,.stn')){const a=$('app').getBoundingClientRect(),h=hitOp(e.clientX-a.left,e.clientY-a.top);if(h){walkTarget=null;startCatch(h);st=null;return}}
+ if(st&&!st.moved&&e.target.closest('#map')&&!e.target.closest('.hit,.stn')&&!S.gps){const ll=map.unproject([e.clientX,e.clientY]);walkTarget=[ll.lat,ll.lng]}st=null});})();
 let visible=[],nearbyCnt=0;
 const markers=new Map();   // key → Marker（只在集合改變時增刪）
 function syncMarkers(want){for(const [k,m] of markers)if(!want.has(k)){m.remove();markers.delete(k)}
@@ -332,15 +338,14 @@ function refreshWorld(){
  const cs=Math.ceil(rad*2/111000/SPAWN_CELL)+1,cx0=Math.floor(pos[1]/SPAWN_CELL),cy0=Math.floor(pos[0]/SPAWN_CELL);
  for(let dx=-cs;dx<=cs;dx++)for(let dy=-cs;dy<=cs;dy++)for(const s of spawnsIn(cx0+dx,cy0+dy,slot)){
   if(S.gone[s.key])continue;const d=dist(pos,[s.lat,s.lng]);
-  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;
-   want.set('o'+s.key,()=>{const el=document.createElement('div');el.className='hit';el.onclick=()=>startCatch(s);return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([s.lng,s.lat]).addTo(map)});}
+  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;}
   else if(d<=rad*2)nearbyCnt++;}
  // 無人機（誘餌）與演習券（補給站誘餌）吸引來的幹員
  for(const s of extraSpawns()){if(S.gone[s.key])continue;const d=dist(pos,[s.lat,s.lng]);
-  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;
-   want.set('o'+s.key,()=>{const el=document.createElement('div');el.className='hit';el.onclick=()=>startCatch(s);return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([s.lng,s.lat]).addTo(map)});}}
+  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;}}
  const ss=3,sx=Math.floor(pos[1]/STATION_CELL),sy=Math.floor(pos[0]/STATION_CELL);
  for(let dx=-ss;dx<=ss;dx++)for(let dy=-ss;dy<=ss;dy++)for(const st of stationsIn(sx+dx,sy+dy)){
+  if(dist(pos,[st.lat,st.lng])>600)continue;
   const cd=(S.stations[st.key]||0)>Date.now(),lu=(S.lures[st.key]||0)>Date.now();
   want.set('s'+st.key+cd+lu,()=>{const el=document.createElement('div');el.className='stn'+(cd?' cd':'')+(lu?' lure':'');el.title=st.name;el.innerHTML='<s></s><i></i><b></b>';el.onclick=()=>openStation(st);
    return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([st.lng,st.lat]).addTo(map)});}
@@ -356,12 +361,12 @@ document.querySelectorAll('#pad button[data-d]').forEach(b=>b.onclick=()=>{const
  const a=-map.getBearing()*Math.PI/180,ex=x*Math.cos(a)-y*Math.sin(a),ny=x*Math.sin(a)+y*Math.cos(a);
  walkTarget=null;moveTo(S.pos[0]+ny*20/111000,S.pos[1]+ex*20/(111000*Math.cos(S.pos[0]*Math.PI/180)));});
 // 模擬走路：每一幀平滑移動（約 8.4 公尺/秒＝加速），世界資料每移動 6 公尺才重算一次
-const MAXSPR=18;let lastRefreshPos=null;
+const MOBILE=matchMedia('(pointer:coarse)').matches,MAXSPR=MOBILE?12:18;let lastRefreshPos=null;
 function walkStep(dt){if(!walkTarget||S.gps)return;const d=dist(S.pos,walkTarget),step=8.4*dt;
  const p=d<=step?walkTarget:[S.pos[0]+(walkTarget[0]-S.pos[0])*step/d,S.pos[1]+(walkTarget[1]-S.pos[1])*step/d];
  if(d<=step)walkTarget=null;
  addWalk(dist(S.pos,p));S.pos=p;walking=performance.now();map.jumpTo({center:[p[1],p[0]]});
- if(!lastRefreshPos||dist(lastRefreshPos,p)>6||!walkTarget){lastRefreshPos=p;refreshWorld();}}
+ if(!lastRefreshPos||dist(lastRefreshPos,p)>12||!walkTarget){lastRefreshPos=p;refreshWorld();}}
 map.on('load',refreshWorld);
 // GPS
 let watchId=null,lastFix=null;
@@ -374,6 +379,18 @@ function setGps(on){S.gps=on;$('gpsTxt').textContent=on?'定位：GPS':'定位�
   lastFix={p:now,t};moveTo(now[0],now[1]);},()=>{toast('無法取得定位，改用模擬走路');setGps(false)},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});}
 $('gpsBtn').onclick=()=>setGps(!S.gps);
 setInterval(()=>{refreshWorld()},60000);
+
+// 長按道具圖標：顯示持有數量與說明
+(()=>{let tm=null;const tip=document.createElement('div');tip.id='tip';$('app').appendChild(tip);
+ const hide=()=>{clearTimeout(tm);tm=null;tip.style.display='none'};
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('img.ic[data-k]');hide();if(!el||!el.dataset.k)return;
+  tm=setTimeout(()=>{const k=el.dataset.k,it=ITEMS[k];tip.innerHTML=`<b>${it.n}</b><span>持有 ${S.items[k]||0}</span><p>${it.d}</p>`;
+   const a=$('app').getBoundingClientRect(),r=el.getBoundingClientRect();tip.style.display='block';
+   tip.style.left=Math.max(8,Math.min(a.width-tip.offsetWidth-8,r.left-a.left+r.width/2-tip.offsetWidth/2))+'px';
+   tip.style.top=(r.top-a.top>tip.offsetHeight+16?r.top-a.top-tip.offsetHeight-8:r.bottom-a.top+8)+'px';},450)},true);
+ document.addEventListener('pointerup',()=>{clearTimeout(tm)},true);document.addEventListener('pointercancel',hide,true);
+ document.addEventListener('pointerdown',e=>{if(tip.style.display==='block'&&!tip.contains(e.target))hide()});
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('img.ic'))e.preventDefault()});})();
 
 // ================= 公開招募（孵化）=================
 // 最多 3 個招募位；放入招聘許可後走路累積距離，走滿就招募到對應稀有度的幹員
@@ -453,26 +470,28 @@ function loadSkel(id){if(skelData[id]||loading[id])return;loading[id]=1;
  const am=new spine.webgl.AssetManager(sctx,`assets/spine/${id}/`);am.loadBinary(id+'.skel');am.loadTextureAtlas(id+'.atlas');
  const w=()=>{if(am.isLoadingComplete()){const bin=new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(am.get(id+'.atlas')));
   const data=bin.readSkeletonData(am.get(id+'.skel'));const sk=new spine.Skeleton(data);sk.setToSetupPose();sk.updateWorldTransform();
-  const off=new spine.Vector2(),size=new spine.Vector2();sk.getBounds(off,size,[]);skelData[id]={data,h:size.y,bottom:off.y,cx:off.x+size.x/2};}
+  const off=new spine.Vector2(),size=new spine.Vector2();sk.getBounds(off,size,[]);skelData[id]={am,data,h:size.y,bottom:off.y,cx:off.x+size.x/2};}
   else if(am.hasErrors())console.warn('載入失敗',id);else setTimeout(w,40)};w();}
-function inst(key,id){if(insts[key])return insts[key];const d=skelData[id];if(!d){loadSkel(id);return null}
+let loadsThisFrame=0;
+function inst(key,id){if(insts[key])return insts[key];const d=skelData[id];if(!d){if(loading[id]||loadsThisFrame++<2)loadSkel(id);return null}
  const sk=new spine.Skeleton(d.data),st=new spine.AnimationState(new spine.AnimationStateData(d.data));
  const names=d.data.animations.map(a=>a.name);const pick=n=>names.find(x=>x===n)||names.find(x=>x.startsWith(n));
  st.setAnimation(0,pick('Idle')||pick('Default')||names[0],true);st.update(Math.random()*2);
  return insts[key]={sk,st,d,pick,used:0};}
 function play(key,anim,loop,then){const i=insts[key];if(!i)return;const a=i.pick(anim);if(!a)return;i.st.setAnimation(0,a,loop);if(then){const t=i.pick(then);if(t)i.st.addAnimation(0,t,true,0)}}
-let draws=[];  // 每幀要畫的 {key,id,x,y,h,face}
+let draws=[];
+function hitOp(x,y){let best=null,bd=1e9;for(const d of draws){if(!d.s)continue;const w=Math.max(22,d.h*.5);if(x<d.x-w||x>d.x+w||y<d.y-d.h*1.1||y>d.y+12)continue;const dd=Math.abs(x-d.x)+Math.abs(y-(d.y-d.h/2));if(dd<bd){bd=dd;best=d.s}}return best;}  // 每幀要畫的 {key,id,x,y,h,face}
 const PLAYER='char_002_amiya';   // 玩家化身（之後可換）
 let lastT=performance.now(),frame=0;
-function render(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;frame++;
+function render(now){loadsThisFrame=0;const dt=Math.min(.1,(now-lastT)/1000);lastT=now;frame++;
  walkStep(dt);
- const dpr=Math.min(1.5,devicePixelRatio||1),W=appW(),H=appH();
+ const dpr=Math.min(MOBILE?1.25:1.5,devicePixelRatio||1),W=appW(),H=appH();
  if(fx.width!==Math.round(W*dpr)||fx.height!==Math.round(H*dpr)){fx.width=Math.round(W*dpr);fx.height=Math.round(H*dpr)}
  draws=[];
  if(curPanel==='catch'&&catching)draws.push({key:'c:'+catching.key,id:catching.op.id,x:W/2,y:H*.6,h:H*.26});
  else if(curPanel==='detail'&&detailOp){const r=$('detailSpine').getBoundingClientRect(),a=$('app').getBoundingClientRect();draws.push({key:'d:'+detailOp.uid,id:detailOp.id,x:W/2,y:r.bottom-a.top-14,h:r.height*.8});}
  else if(!curPanel){const per=y=>Math.max(.35,Math.min(1.25,.25+y/H));  // 越遠越小
-  const near=[];for(const s of visible){const p=map.project([s.lng,s.lat]);if(p.x<-40||p.y<H*.12||p.x>W+40||p.y>H+60)continue;near.push({key:s.key,id:s.op.id,x:p.x,y:p.y,h:44*per(p.y),d:(p.x-W/2)**2+(p.y-H*.55)**2});}
+  const near=[];for(const s of visible){const p=map.project([s.lng,s.lat]);if(p.x<-40||p.y<H*.12||p.x>W+40||p.y>H+60)continue;near.push({s,key:s.key,id:s.op.id,x:p.x,y:p.y,h:44*per(p.y),d:(p.x-W/2)**2+(p.y-H*.55)**2});}
   near.sort((a,b)=>a.d-b.d);draws.push(...near.slice(0,MAXSPR));   // 同時最多畫 MAXSPR 位，離玩家近的優先
   const me=map.project([S.pos[1],S.pos[0]]);draws.push({key:'me',id:PLAYER,x:me.x,y:me.y,h:64*per(me.y),me:1});}
  draws.sort((a,b)=>a.y-b.y);
@@ -484,7 +503,8 @@ function render(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;frame++;
   const sc=d.h/Math.max(1,i.d.h);i.sk.scaleX=sc;i.sk.scaleY=sc;i.sk.x=d.x-i.d.cx*sc;i.sk.y=(H-d.y)-i.d.bottom*sc;
   i.sk.updateWorldTransform();sr.drawSkeleton(i.sk,true);}
  sr.end();
- if(frame%300===0)for(const k in insts)if(frame-insts[k].used>300)delete insts[k];
+ if(frame%300===0){for(const k in insts)if(frame-insts[k].used>300)delete insts[k];
+  const live=new Set(Object.values(insts).map(i=>i.d));for(const id in skelData)if(!live.has(skelData[id])&&id!==PLAYER&&Object.keys(skelData).length>24){try{skelData[id].am.dispose()}catch(e){}delete skelData[id];delete loading[id]}}
  // 收容圈
  if(curPanel==='catch')ringTick(dt);
  requestAnimationFrame(render);}
@@ -539,7 +559,7 @@ function throwBall(dx=0){if(busy||!catching)return;if(!S.items[curDev]){toast(`�
 $('runBtn').onclick=()=>closePanel();
 // ================= 面板 =================
 let curPanel=null,detailOp=null;
-function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.style.display='none');curPanel=id;if(id)$(id).style.display='flex';
+function showPanel(id){if(id)$('msg').style.display='none';document.querySelectorAll('.panel').forEach(p=>p.style.display='none');curPanel=id;if(id)$(id).style.display='flex';
  $('pick').style.display='none';document.querySelectorAll('.hud,#pad').forEach(e=>e.style.display=id?'none':'');if(!id)hud();}
 function closePanel(){showPanel(null);catching=null;detailOp=null;curStation=null;}
 const listHead=(t,sort)=>{showPanel('list');$('ltitle').innerHTML=t;$('sortSel').style.display=sort?'':'none';};
