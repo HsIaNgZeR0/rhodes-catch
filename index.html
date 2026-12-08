@@ -231,6 +231,7 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 .opc .on{font-size:12px}.pbar{height:3px;background:#fff1;margin:4px 8px 3px}.pbar i{display:block;height:100%;background:var(--ak-c)}
 .pst{font-size:9px;color:var(--ak-y);letter-spacing:-1px}.pst em{font-style:normal;color:var(--ak-c);margin-left:4px;letter-spacing:0}
 .opc.r6{box-shadow:inset 0 -2px 0 #ff7a1a}.opc.r5{box-shadow:inset 0 -2px 0 #ffd400}.opc.r4{box-shadow:inset 0 -2px 0 #c58bff}
+#pad{display:none!important}
 </style>
 </head>
 <body>
@@ -321,7 +322,7 @@ function eliteCost(m){const o=OPMAP[m.id],e=m.e||0,k=CLS_CODE[o.c];
 // ================= 存檔 =================
 const KEY='rhodesCatch.v2';
 const newSave=()=>({lv:1,xp:0,items:{rec:30,base:1,inst:1,ap10:3},ops:[],seen:{},caught:{},gone:{},stations:{},recs:0,lmd:0,uid:1,
- pos:[25.0478,121.5170],gps:false,fx:{},inc:{},lures:{}});
+ pos:[25.0478,121.5170],gps:true,gpsMig:1,fx:{},inc:{},lures:{}});
 let S=Object.assign(newSave(),JSON.parse(localStorage.getItem(KEY)||'{}'));
 for(const k of ['fx','inc','lures','items'])S[k]=S[k]||{};
 const active=k=>(S.fx[k]||0)>Date.now();
@@ -436,13 +437,23 @@ function walkStep(dt){if(!walkTarget||S.gps)return;const d=dist(S.pos,walkTarget
 map.on('load',refreshWorld);
 // GPS
 let watchId=null,lastFix=null;
-function setGps(on){S.gps=on;$('gpsTxt').textContent=on?'GPS':'模擬走路';$('pad').style.visibility=on?'hidden':'';
+// GPS：位置一律跟著真實定位走（不再因為速度太快而停在原地，避免和地圖對不上）
+// 精準度太差（室內 Wi-Fi 定位等）的點，在已經有好的定位時略過；只有拒絕權限才改回模擬
+let gpsGood=false;
+function setGps(on){S.gps=on;$('gpsTxt').textContent=on?'GPS':'模擬走路';walkTarget=null;
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
- if(!on){toast('模擬走路：點地圖或用方向鍵移動');return}
+ if(!on){toast('模擬走路：點地圖移動');return}
  if(!navigator.geolocation){toast('這個瀏覽器不能定位');setGps(false);return}
- watchId=navigator.geolocation.watchPosition(p=>{const now=[p.coords.latitude,p.coords.longitude],t=Date.now();
-  if(lastFix){const v=dist(lastFix.p,now)/Math.max(1,(t-lastFix.t)/1000);if(v>8.5){toast('移動太快，暫停收容（請勿在騎車或開車時遊玩）');lastFix={p:now,t};return}}
-  lastFix={p:now,t};moveTo(now[0],now[1]);},()=>{toast('無法取得定位，改用模擬走路');setGps(false)},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});}
+ lastFix=null;gpsGood=false;toast('定位中…');
+ watchId=navigator.geolocation.watchPosition(p=>{const now=[p.coords.latitude,p.coords.longitude],t=Date.now(),acc=p.coords.accuracy||999;
+  if(gpsGood&&acc>60)return;
+  const first=!lastFix;
+  if(lastFix){const v=dist(lastFix.p,now)/Math.max(1,(t-lastFix.t)/1000);S.tooFast=v>8.5&&acc<60;if(S.tooFast)toast('移動太快（請勿在騎車或開車時遊玩）')}
+  lastFix={p:now,t};if(acc<=60)gpsGood=true;
+  if(first){S.pos=now;map.jumpTo({center:[now[1],now[0]]});refreshWorld();toast(`已定位（誤差約 ${Math.round(acc)} 公尺）`)}
+  else moveTo(now[0],now[1]);save();},
+  e=>{if(e.code===1){toast('沒有定位權限，改用模擬走路（可在瀏覽器設定允許定位）');setGps(false)}else toast('定位訊號弱，持續嘗試中…')},
+  {enableHighAccuracy:true,maximumAge:3000,timeout:30000});}
 $('gpsBtn').onclick=()=>setGps(!S.gps);
 setInterval(()=>{refreshWorld()},60000);
 
@@ -730,8 +741,9 @@ const openMe=()=>{showPanel('list');$('ltitle').textContent='博士';$('sortSel'
 $('avatar').onclick=openMe;$('meBtn').onclick=openMe;
 $('compass').onclick=()=>map.easeTo({bearing:0,duration:400});
 map.on('rotate',()=>{$('needle').style.transform=`rotate(${-map.getBearing()}deg)`});
+if(!S.gpsMig){S.gps=true;S.gpsMig=1}
 setGps(S.gps);refreshWorld();
-if(!S.ops.length&&!S.xp)toast('點地圖或用方向鍵走路；右下 GPS 可切換真實定位');
+if(!S.ops.length&&!S.xp)toast('跟著真實位置走路來發現幹員');
 window.RC={S,refreshWorld,moveTo,addXp,visible:()=>visible};
 </script>
 </body>
