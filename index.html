@@ -160,6 +160,9 @@ button{border-radius:0}
 #devBtn .ic,#cookieBtn .ic{width:30px;height:30px}
 #radtxt .fx{margin-left:6px}#radtxt .ic{width:16px;height:16px}
 .ic.t1,.ic.t2,.ic.t3,.ic.t4{border-radius:4px;padding:2px;box-sizing:border-box;background:#0006}.ic.t1{box-shadow:0 0 0 2px #9aa0a8}.ic.t2{box-shadow:0 0 0 2px #7ed957,0 0 6px #7ed95788}.ic.t3{box-shadow:0 0 0 2px #23d1ff,0 0 8px #23d1ff88}.ic.t4{box-shadow:0 0 0 2px #ffd400,0 0 10px #ffd400aa;background:#ffd40022}
+.ic.g3,.ic.g4,.ic.g5,.ic.g6{border-radius:4px;padding:2px;box-sizing:border-box;background:#0006}
+.ic.g3{box-shadow:0 0 0 2px #9aa0a8}.ic.g4{box-shadow:0 0 0 2px #c58bff,0 0 6px #c58bff88}.ic.g5{box-shadow:0 0 0 2px #ffd400,0 0 8px #ffd40088}.ic.g6{box-shadow:0 0 0 2px #ff7a1a,0 0 12px #ff7a1aaa;background:#ff7a1a22}
+.rbar{height:5px;background:#fff2;margin-top:4px}.rbar i{display:block;height:100%;background:var(--ak-c)}
 </style>
 </head>
 <body>
@@ -175,7 +178,7 @@ button{border-radius:0}
 <div id="near" class="hud"><div class="t"><span class="en">NEARBY</span>附近訊號</div><div class="l" id="nearList"></div></div>
 
 <div id="menu" class="panel"><div class="opts">
- <button id="opsBtn"><span>◆</span>幹員</button><button id="dexBtn"><span>▤</span>圖鑑</button><button id="bagBtn"><span>▣</span>背包</button>
+ <button id="opsBtn"><span>◆</span>幹員</button><button id="recBtn"><span>✉</span>招募</button><button id="dexBtn"><span>▤</span>圖鑑</button><button id="bagBtn"><span>▣</span>背包</button>
  <button id="nearBtn"><span>◎</span>附近</button><button id="gpsBtn"><span>⌖</span><em id="gpsTxt" style="font-style:normal">定位</em></button><button id="meBtn"><span>☺</span>博士</button></div>
  <button id="menuClose" onclick="closePanel()">✕</button></div>
 <div id="catch" class="panel"><div class="stage" id="cstage"><div id="target"></div><div id="ring"></div>
@@ -213,6 +216,10 @@ const ITEMS={
  ap100:  {n:'喀蘭炭烤肉排佐松露醬',ic:'ap_supply_lt_100_2022_3',kind:'feed',d:'一份幹員家鄉的菜餚。下一次收容成功率 ×2.5。'},
  gold3:  {n:'尋寶儀',      ic:'trap_453_xbbee',  kind:'feed',d:'偵察周圍的寶物。收容成功時，龍門幣與作戰記錄加倍。'},
  ap120:  {n:'可食用立方體',ic:'ap_supply_lt_100_2022_4',kind:'feed',d:'一份科學的結晶。收容成功率 ×1.8，成功時作戰記錄 ×2.5。只能從升級獎勵取得。'},
+ rc3:    {n:'招聘許可・★1-3',ic:'TKT_RECRUIT',egg:3,kind:'egg',km:2, d:'放進公開招募位，走路 2 公里後招募到一位 ★1～3 幹員。'},
+ rc4:    {n:'招聘許可・★4', ic:'TKT_RECRUIT',egg:4,kind:'egg',km:5, d:'放進公開招募位，走路 5 公里後招募到一位 ★4 幹員。'},
+ rc5:    {n:'招聘許可・★5', ic:'TKT_RECRUIT',egg:5,kind:'egg',km:7, d:'放進公開招募位，走路 7 公里後招募到一位 ★5 幹員。'},
+ rc6:    {n:'招聘許可・★6', ic:'TKT_RECRUIT',egg:6,kind:'egg',km:10,d:'放進公開招募位，走路 10 公里後招募到一位 ★6 幹員。'},
  base:   {n:'草香粉',      ic:'trap_495_xbasmi', kind:'boost',d:'香氣飄散 30 分鐘，每分鐘吸引一位幹員到你附近。',min:30},
  try:    {n:'量大管飽甜品拼盤',ic:'ap_supply_lt_120_2025_2',kind:'lure',d:'能天使的甜點傑作。擺在補給站 30 分鐘，每 2 分鐘吸引一位幹員過來。',min:30},
  inst:   {n:'激勵劑',      ic:'trap_454_xbember',kind:'boost',d:'30 分鐘內獲得的經驗加倍。',min:30},
@@ -221,8 +228,9 @@ const ITEMS={
 for(const [c,k] of Object.entries(CLS_CODE)){ITEMS['chip1'+k]={n:c+'芯片',ic:`MTL_ASC_${k}1`,kind:'chip',d:`${c}幹員精英化階段 1 所需。`};
  ITEMS['chip2'+k]={n:c+'芯片組',ic:`MTL_ASC_${k}2`,kind:'chip',d:`4、5 星${c}幹員精英化階段 2 所需。`};
  ITEMS['chip3'+k]={n:c+'雙芯片',ic:`MTL_ASC_${k}3`,kind:'chip',d:`6 星${c}幹員精英化階段 2 所需。`};}
+const EGGS=['rc3','rc4','rc5','rc6'];
 const DEVS=['rec','gacha','gacha10','classic'],FEEDS=['ap10','ap60','ap100','gold3','ap120'];
-const icon=k=>`<img class="ic${ITEMS[k]&&ITEMS[k].tier?' t'+ITEMS[k].tier:''}" src="assets/icon/${ITEMS[k]?ITEMS[k].ic:k}.png" alt="">`;
+const icon=k=>`<img class="ic${ITEMS[k]&&ITEMS[k].tier?' t'+ITEMS[k].tier:''}${ITEMS[k]&&ITEMS[k].egg?' g'+ITEMS[k].egg:''}" src="assets/icon/${ITEMS[k]?ITEMS[k].ic:k}.png" alt="">`;
 const ELITE_MUL=[1,1.2,1.45];
 
 // ================= 數值 =================
@@ -342,7 +350,7 @@ function refreshWorld(){
 }
 // 移動
 let walking=0;
-function moveTo(lat,lng,follow=true){S.pos=[lat,lng];walking=performance.now();if(follow)map.jumpTo({center:[lng,lat]});refreshWorld();}
+function moveTo(lat,lng,follow=true){addWalk(dist(S.pos,[lat,lng]));S.pos=[lat,lng];walking=performance.now();if(follow)map.jumpTo({center:[lng,lat]});refreshWorld();}
 let walkTarget=null;
 document.querySelectorAll('#pad button[data-d]').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.d.split(',').map(Number);
  const a=-map.getBearing()*Math.PI/180,ex=x*Math.cos(a)-y*Math.sin(a),ny=x*Math.sin(a)+y*Math.cos(a);
@@ -352,7 +360,7 @@ const MAXSPR=18;let lastRefreshPos=null;
 function walkStep(dt){if(!walkTarget||S.gps)return;const d=dist(S.pos,walkTarget),step=8.4*dt;
  const p=d<=step?walkTarget:[S.pos[0]+(walkTarget[0]-S.pos[0])*step/d,S.pos[1]+(walkTarget[1]-S.pos[1])*step/d];
  if(d<=step)walkTarget=null;
- S.pos=p;walking=performance.now();map.jumpTo({center:[p[1],p[0]]});
+ addWalk(dist(S.pos,p));S.pos=p;walking=performance.now();map.jumpTo({center:[p[1],p[0]]});
  if(!lastRefreshPos||dist(lastRefreshPos,p)>6||!walkTarget){lastRefreshPos=p;refreshWorld();}}
 map.on('load',refreshWorld);
 // GPS
@@ -367,6 +375,24 @@ function setGps(on){S.gps=on;$('gpsTxt').textContent=on?'定位：GPS':'定位�
 $('gpsBtn').onclick=()=>setGps(!S.gps);
 setInterval(()=>{refreshWorld()},60000);
 
+// ================= 公開招募（孵化）=================
+// 最多 3 個招募位；放入招聘許可後走路累積距離，走滿就招募到對應稀有度的幹員
+const SLOTS=3;
+function addWalk(m){if(!(m>0)||m>200)return;S.slots=S.slots||[];let done=null;
+ for(const s of S.slots){s.done=Math.min(s.need,s.done+m);if(s.done>=s.need&&!done)done=s}
+ if(done){S.slots=S.slots.filter(s=>s!==done);hatch(done.k)}}
+function hatch(k){const g=ITEMS[k].egg,R=Math.random,rs=g===3?[1,2,3]:[g];const r=rs[Math.floor(R()*rs.length)];
+ const pool=OPS.filter(o=>o.r===r),o=pool[Math.floor(R()*pool.length)];
+ const m={uid:S.uid++,id:o.id,iv:[0,0,0].map(()=>5+Math.floor(R()*11)),lv:Math.max(1,S.lv-2),e:0,t:Date.now()};S.ops.push(m);
+ S.caught[o.id]=(S.caught[o.id]||0)+1;S.seen[o.id]=1;S.recs+=5+r*2;S.lmd+=200*r;save();
+ toast(`公開招募完成：${'★'.repeat(r)} ${o.n} 加入羅德島`);addXp(200+r*100);}
+function openRecruit(){S.slots=S.slots||[];listHead('<span class="en">RECRUITMENT</span>公開招募');
+ const sl=[...Array(SLOTS)].map((_,i)=>{const s=S.slots[i];if(!s)return '<div class="got"><span class="ds">空的招募位・從下方選擇招聘許可放入</span></div>';
+  return `<div class="got">${icon(s.k)}<span>${ITEMS[s.k].n}<div class="rbar"><i style="width:${s.done/s.need*100}%"></i></div></span><b>${(s.done/1000).toFixed(1)}/${s.need/1000} km</b></div>`}).join('');
+ const have=EGGS.filter(k=>S.items[k]);
+ $('lbody').innerHTML='<h4>招募位</h4>'+sl+'<h4>持有的招聘許可</h4>'+(have.length?have.map(k=>`<div class="got">${icon(k)}<span>${ITEMS[k].n} ×${S.items[k]}<div class="ds">${ITEMS[k].d}</div></span><button ${S.slots.length>=SLOTS?'disabled':''} onclick="startRecruit('${k}')">放入</button></div>`).join(''):'<p class="ds">沒有招聘許可。轉動補給站或升級可以取得。</p>');}
+function startRecruit(k){if(!S.items[k]||(S.slots||[]).length>=SLOTS)return;S.items[k]--;S.slots.push({k,need:ITEMS[k].km*1000,done:0});save();openRecruit();}
+
 // ================= 補給站 =================
 // 點補給站開啟面板（像 Pokemon GO 的補給站畫面）：左右滑動菱形＝補給；可設置演習券
 let curStation=null;
@@ -380,6 +406,7 @@ function doSpin(){const st=curStation;if(!st)return;const d=dist(S.pos,[st.lat,s
  if(d>SPIN_RANGE){toast(`距離 ${Math.round(d)} 公尺，需在 ${SPIN_RANGE} 公尺內`);return}
  if((S.stations[st.key]||0)>Date.now()){toast('補給冷卻中');return}
  const R=rng(hash(st.key,Date.now())),L=S.lv,got={rec:3+Math.floor(R()*2)};
+ if(R()<.25)got.rc3=1;if(L>=5&&R()<.1)got.rc4=1;if(L>=12&&R()<.04)got.rc5=1;
  if(L>=8&&R()<.5)got.gacha=1+Math.floor(R()*2);
  if(L>=16&&R()<.3)got.gacha10=1;
  if(L>=3&&R()<.35)got.ap10=1;
@@ -402,7 +429,7 @@ $('stLure').onclick=setLure;
 // ================= 經驗 =================
 // 升級獎勵（同 Pokemon GO：每級給道具，特定等級解鎖新道具）
 function lvReward(L){const r={rec:15};if(L>=3)r.ap10=5;if(L>=8)r.gacha=10;if(L>=16)r.gacha10=5;if(L>=14)r.ap60=5;if(L>=18)r.gold3=5;if(L>=20)r.ap100=2;
- if(L%5===0){r.base=1;r.inst=1;r.try=1}if(L%10===0){r.classic=1;r.shd=1;r.ap120=1}return r;}
+ if(L%5===0){r.base=1;r.inst=1;r.try=1}if(L%5===0)r.rc5=1;if(L%10===0){r.rc6=1;r.classic=1;r.shd=1;r.ap120=1}return r;}
 let pendingLv=[];
 function addXp(v){if(active('inst'))v*=2;S.xp+=v;let up=false;while(S.xp>=xpNeed(S.lv)&&S.lv<40){S.xp-=xpNeed(S.lv);S.lv++;up=true;
   const r=lvReward(S.lv);for(const k in r)S.items[k]=(S.items[k]||0)+r[k];pendingLv.push([S.lv,r]);}
@@ -521,7 +548,7 @@ function openBag(){const n=Object.values(S.items).reduce((a,b)=>a+b,0);listHead(
  const sec=(title,keys)=>{const has=keys.filter(k=>S.items[k]);return has.length?`<h4>${title}</h4>`+has.map(k=>{const it=ITEMS[k],on=it.kind==='boost'&&active(k);
   return `<div class="row">${icon(k)}<div class="f"><b>${it.n}</b> ×${S.items[k]}<div class="ds">${it.d}</div></div>${it.kind==='boost'?`<button ${on?'disabled':''} onclick="useBoost('${k}')">${on?'使用中':'使用'}</button>`:''}</div>`}).join(''):''};
  $('lbody').innerHTML=`<div class="cur"><span>${icon('GOLD')}龍門幣 <b>${S.lmd}</b></span><span>${icon('sprite_exp_card_t3')}作戰記錄 <b>${S.recs}</b></span></div>`
-  +sec('收容道具',DEVS)+sec('誘捕道具',FEEDS)+sec('加成道具',['base','inst','shd','try'])+sec('精英化材料',Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='chip'))
+  +sec('收容道具',DEVS)+sec('誘捕道具',FEEDS)+sec('公開招募',EGGS)+sec('加成道具',['base','inst','shd','try'])+sec('精英化材料',Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='chip'))
   +(n?'':'<p class="ds">倉庫是空的，去補給站補給吧。</p>');}
 function useBoost(k){if(!S.items[k]||active(k))return;S.items[k]--;S.fx[k]=Date.now()+ITEMS[k].min*60000;
  if(k==='base')toast('草香粉灑下了，30 分鐘內會吸引幹員到你附近');else toast(ITEMS[k].n+' 生效 30 分鐘');save();refreshWorld();openBag();}
@@ -556,6 +583,7 @@ $('nearBtn').onclick=()=>{listHead('<span class="en">NEARBY</span>附近訊號')
 function $(id){return document.getElementById(id)}
 let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',2600);}
 // 主畫面按鈕
+$('recBtn').onclick=openRecruit;
 $('menuBtn').onclick=()=>showPanel('menu');
 $('near').onclick=()=>$('nearBtn').click();
 const openMe=()=>{showPanel('list');$('ltitle').textContent='博士';$('sortSel').style.display='none';
