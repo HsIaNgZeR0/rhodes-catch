@@ -224,6 +224,13 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 #stDisc,#stDisc.cd,#stDisc.lure{background:none!important;border:none!important;box-shadow:none!important}
 .fbar{margin-bottom:10px}.frow{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:5px}.fc{padding:5px 0;text-align:center;font-size:12px;background:#22262b;color:#cfd3d8;border:1px solid #fff2;clip-path:none}.fc.on{background:var(--ak-y);color:#111;border-color:var(--ak-y)}.fc.clr{background:none;color:var(--ak-c);border-color:var(--ak-c)}
 .panel .row>button:not(.alt),.panel .got>button{background:var(--ak-y);color:#111;font-weight:700;border:none;clip-path:var(--cut)}.panel .row>button:disabled,.panel .got>button:disabled{background:#3a3f46;color:#888}
+.opc{padding:6px 4px 8px;border-top:none;background:linear-gradient(#2a2f35,#1d2125);position:relative}
+.opc .pcp{font:700 15px Consolas,monospace;color:#fff;text-align:center}.opc .pcp small{font:600 9px sans-serif;color:#9aa0a8;margin-right:3px;letter-spacing:1px}
+.opc .pth{display:block;width:100%;aspect-ratio:1;object-fit:contain;margin:2px 0;background:radial-gradient(ellipse 60% 14% at 50% 90%,#0006,transparent)}
+.opc .pth:not([src]),.opc .pth[src=""]{visibility:hidden}
+.opc .on{font-size:12px}.pbar{height:3px;background:#fff1;margin:4px 8px 3px}.pbar i{display:block;height:100%;background:var(--ak-c)}
+.pst{font-size:9px;color:var(--ak-y);letter-spacing:-1px}.pst em{font-style:normal;color:var(--ak-c);margin-left:4px;letter-spacing:0}
+.opc.r6{box-shadow:inset 0 -2px 0 #ff7a1a}.opc.r5{box-shadow:inset 0 -2px 0 #ffd400}.opc.r4{box-shadow:inset 0 -2px 0 #c58bff}
 </style>
 </head>
 <body>
@@ -451,6 +458,33 @@ setInterval(()=>{refreshWorld()},60000);
  document.addEventListener('pointerdown',e=>{if(tip.style.display==='block'&&!tip.contains(e.target))hide()});
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('img.ic'))e.preventDefault()});})();
 
+// ================= 幹員縮圖（Spine 快照）=================
+const thumbs={},thumbQ=[];let thumbBusy=false,tcv,tctx,tsr;
+function thumbOf(id){if(thumbs[id])return thumbs[id];if(!thumbQ.includes(id))thumbQ.push(id);pumpThumb();return '';}
+function pumpThumb(){if(thumbBusy||!thumbQ.length)return;thumbBusy=true;const id=thumbQ.shift();
+ if(!tcv){tcv=document.createElement('canvas');tcv.width=tcv.height=512;const g=tcv.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+  tctx=new spine.webgl.ManagedWebGLRenderingContext(g);tsr=new spine.webgl.SceneRenderer(tcv,tctx,true);}
+ const am=new spine.webgl.AssetManager(tctx,`assets/spine/${id}/`);am.loadBinary(id+'.skel');am.loadTextureAtlas(id+'.atlas');
+ const done=url=>{thumbs[id]=url;try{am.dispose()}catch(e){}document.querySelectorAll(`img[data-th="${id}"]`).forEach(i=>i.src=url);thumbBusy=false;setTimeout(pumpThumb,0)};
+ const w=()=>{if(am.hasErrors()){done('assets/player.png');return}if(!am.isLoadingComplete()){setTimeout(w,40);return}
+  try{const data=new spine.SkeletonBinary(new spine.AtlasAttachmentLoader(am.get(id+'.atlas'))).readSkeletonData(am.get(id+'.skel'));
+   const sk=new spine.Skeleton(data),st=new spine.AnimationState(new spine.AnimationStateData(data));const nm=data.animations.map(a=>a.name);
+   const a=nm.find(x=>x==='Idle')||nm.find(x=>x.startsWith('Idle'))||nm[0];sk.setToSetupPose();sk.updateWorldTransform();const off=new spine.Vector2(),sz=new spine.Vector2();sk.getBounds(off,sz,[]);
+   if(a){st.setAnimation(0,a,false);st.apply(sk)}sk.updateWorldTransform();
+   const s=Math.min(500/Math.max(1,sz.x),500/Math.max(1,sz.y));sk.scaleX=sk.scaleY=s;sk.x=256-(off.x+sz.x/2)*s;sk.y=256-(off.y+sz.y/2)*s;sk.updateWorldTransform();
+   const g=tctx.gl;g.viewport(0,0,512,512);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+   const c=tsr.camera;c.position.x=256;c.position.y=256;c.viewportWidth=512;c.viewportHeight=512;c.update();
+   tsr.begin();tsr.drawSkeleton(sk,true);tsr.end();
+   // 依實際有顏色的像素裁切（不透明的特效附件不算）
+   const px=new Uint8Array(512*512*4);g.readPixels(0,0,512,512,g.RGBA,g.UNSIGNED_BYTE,px);let x0=512,x1=-1,y0=512,y1=-1;
+   for(let y=0;y<512;y+=2)for(let x=0;x<512;x+=2)if(px[(y*512+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+   if(x1<0){done('assets/player.png');return}
+   const o2=document.createElement('canvas');o2.width=o2.height=192;const c2=o2.getContext('2d'),bw=x1-x0+2,bh=y1-y0+2,sc=Math.min(176/bh,184/bw);
+   const tmp=document.createElement('canvas');tmp.width=tmp.height=512;const tc=tmp.getContext('2d');const id2=tc.createImageData(512,512);
+   for(let y=0;y<512;y++)id2.data.set(px.subarray((511-y)*2048,(512-y)*2048),y*2048);tc.putImageData(id2,0,0);
+   const ty=511-y1;c2.drawImage(tmp,x0,ty,bw,bh,96-bw*sc/2,186-bh*sc,bw*sc,bh*sc);
+   done(o2.toDataURL());}catch(e){console.warn(e);done('assets/player.png')}};w();}
+
 // ================= 每日簽到 =================
 // 7 天一輪，斷簽不歸零（只是不會跳天）；第 7 天大獎
 const DAILY=[{rec:5},{ap10:2,rec:3},{gacha:2},{rc3:1,rec:3},{ap60:2,gacha:2},{base:1,rec:5},{gacha10:2,rc4:1,inst:1}];
@@ -654,7 +688,7 @@ function openOps(){detailOp=null;
  const arr=[...list].sort((a,b)=>(val(a)-val(b))*sg);
  const fbar=`<div class="fbar"><div class="frow">${Object.keys(CLS_CODE).map(c=>`<button class="fc${opsF.c.has(c)?' on':''}" onclick="toggleF('c','${c}')">${c}</button>`).join('')}</div>
   <div class="frow">${[6,5,4,3,2,1].map(r=>`<button class="fc${opsF.r.has(r)?' on':''}" onclick="toggleF('r',${r})">${r}★</button>`).join('')}${opsF.c.size||opsF.r.size?'<button class="fc clr" onclick="opsF.c.clear();opsF.r.clear();openOps()">清除</button>':''}</div></div>`;
- $('lbody').innerHTML=fbar+(arr.length?'<div class="grid">'+arr.map(m=>{const o=OPMAP[m.id];return `<div class="opc" onclick="openDetail(${m.uid})"><div class="cp">${cpOf(m)}</div><div class="on">${o.n}</div><span class="star">${'★'.repeat(o.r)}</span><div class="ds">${o.c}・Lv${m.lv}${m.e?`・精${m.e}`:''}</div></div>`}).join('')+'</div>':`<p class="ds">${all.length?'沒有符合篩選條件的幹員。':'還沒有收容任何幹員。點地圖上的幹員開始收容吧。'}</p>`);}
+ $('lbody').innerHTML=fbar+(arr.length?'<div class="grid">'+arr.map(m=>{const o=OPMAP[m.id];return `<div class="opc r${o.r}" onclick="openDetail(${m.uid})"><div class="pcp"><small>作戰值</small>${cpOf(m)}</div><img class="pth" data-th="${m.id}" src="${thumbOf(m.id)}" alt=""><div class="on">${o.n}</div><div class="pbar"><i style="width:${Math.min(100,m.lv/lvCap(m)*100)}%"></i></div><div class="pst">${'★'.repeat(o.r)}${m.e?`<em>精${m.e}</em>`:''}</div></div>`}).join('')+'</div>':`<p class="ds">${all.length?'沒有符合篩選條件的幹員。':'還沒有收容任何幹員。點地圖上的幹員開始收容吧。'}</p>`);}
 $('opsBtn').onclick=openOps;$('sortSel').onchange=openOps;
 function openDetail(uid){const m=S.ops.find(x=>x.uid===uid);if(!m)return;detailOp=m;const o=OPMAP[m.id];showPanel('detail');
  $('dtitle').innerHTML=`<span class="star">${'★'.repeat(o.r)}</span> ${o.n}`;
