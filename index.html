@@ -328,15 +328,15 @@ const icon=k=>`<img data-k="${ITEMS[k]?k:''}" class="ic${ITEMS[k]&&ITEMS[k].tier
 const ELITE_MUL=[1,1.2,1.45];
 
 // ================= 數值 =================
-const radiusOf=L=>Math.min(500,80+15*(L-1));          // 偵測範圍（公尺）
+const radiusOf=L=>Math.min(500,100+15*(L-1));          // 偵測範圍（公尺）
 const xpNeed=L=>Math.round(300*Math.pow(L,1.6));       // 升到下一級所需
 const SPIN_RANGE=60;                                   // 補給站互動距離
-const SPAWN_CELL=.0015, STATION_CELL=.003, SLOT_MIN=15; // 約 160 公尺、330 公尺、15 分鐘換一批
+const SPAWN_CELL=.001, STATION_CELL=.003, SLOT_MIN=15; // 約 110 公尺、330 公尺、15 分鐘換一批
 function cpOf(m){const o=OPMAP[m.id],b=RAR[o.r].base,k=CLASSMUL[o.c];
  const a=(b*k[0]+m.iv[0]*12),d=(b*k[1]+m.iv[1]*12),h=(b*k[2]+m.iv[2]*12);
  return Math.max(10,Math.floor(Math.sqrt(a*a*d*h)/1000*(0.3+0.07*m.lv)*ELITE_MUL[m.e||0]));}
 const lvCap=m=>S.lv+5+(m.e||0)*5;                                  // 幹員等級上限
-const upCost=m=>({recs:2+Math.floor(m.lv/5),lmd:200+m.lv*120});    // 強化：作戰記錄＋龍門幣
+const upCost=m=>({recs:1+Math.floor(m.lv/5),lmd:80+m.lv*40});    // 強化：作戰記錄＋龍門幣
 // 精英化：1～2 星不能精英化、3 星只到精英 1（同本家）
 function eliteCost(m){const o=OPMAP[m.id],e=m.e||0,k=CLS_CODE[o.c];
  if(o.r<=2||e>=2||(o.r===3&&e>=1))return null;
@@ -484,7 +484,7 @@ setInterval(()=>{refreshWorld()},60000);
 // 長按道具圖標：顯示持有數量與說明
 (()=>{let tm=null;const tip=document.createElement('div');tip.id='tip';$('app').appendChild(tip);
  const hide=()=>{clearTimeout(tm);tm=null;tip.style.display='none'};
- document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('img.ic[data-k]');hide();if(!el||!el.dataset.k)return;
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('img.ic[data-k]');hide();if(!el||!el.dataset.k||el.closest('#ball'))return;
   tm=setTimeout(()=>{const k=el.dataset.k,it=ITEMS[k];tip.innerHTML=`<b>${it.n}</b><span>持有 ${S.items[k]||0}</span><p>${it.d}</p>`;
    const a=$('app').getBoundingClientRect(),r=el.getBoundingClientRect();tip.style.display='block';
    tip.style.left=Math.max(8,Math.min(a.width-tip.offsetWidth-8,r.left-a.left+r.width/2-tip.offsetWidth/2))+'px';
@@ -573,10 +573,11 @@ function doSpin(){const st=curStation;if(!st)return;const d=dist(S.pos,[st.lat,s
  if(L>=18&&R()<.2)got.gold3=1;
  const ck=Object.values(CLS_CODE)[Math.floor(R()*8)];
  if(L>=10&&R()<.12)got['chip1'+ck]=1;if(L>=20&&R()<.05)got['chip2'+ck]=1;if(L>=25&&R()<.03)got['chip3'+ck]=1;
+ const lmdGot=50+Math.floor(R()*4)*25+L*5;S.lmd+=lmdGot;
  for(const k in got)S.items[k]=(S.items[k]||0)+got[k];
  S.stations[st.key]=Date.now()+5*60000;addXp(50);
- const disc=$('stDisc');disc.classList.add('spin');setTimeout(()=>disc.classList.remove('spin'),700);
- renderStation();$('stGot').innerHTML=Object.entries(got).map(([k,v])=>`<div class="got">${icon(k)}<span>${ITEMS[k].n}</span><b>×${v}</b></div>`).join('')+`<div class="got"><span class="xpi">EXP</span><span>經驗</span><b>+${active('inst')?100:50}</b></div>`;
+ renderStation();const disc=$('stDisc');disc.classList.add('spin');setTimeout(()=>disc.classList.remove('spin'),700);
+$('stGot').innerHTML=Object.entries(got).map(([k,v])=>`<div class="got">${icon(k)}<span>${ITEMS[k].n}</span><b>×${v}</b></div>`).join('')+`<div class="got">${icon('GOLD')}<span>龍門幣</span><b>+${lmdGot}</b></div><div class="got"><span class="xpi">EXP</span><span>經驗</span><b>+${active('inst')?100:50}</b></div>`;
  refreshWorld();save();}
 function setLure(){const st=curStation;if(!st||!S.items.try)return;if(dist(S.pos,[st.lat,st.lng])>SPIN_RANGE){toast(`需在 ${SPIN_RANGE} 公尺內才能擺放`);return}
  S.items.try--;S.lures[st.key]=Date.now()+ITEMS.try.min*60000;toast('甜品拼盤擺好了，30 分鐘內會吸引幹員過來');renderStation();refreshWorld();save();}
@@ -713,7 +714,7 @@ const listHead=(t,sort)=>{showPanel('list');$('ltitle').innerHTML=t;$('sortSel')
 // 背包：分類顯示，加成道具可直接使用
 function openBag(){const n=Object.values(S.items).reduce((a,b)=>a+b,0);listHead(`<span class="en">DEPOT</span>倉庫（${n}）`);
  // 一格一個道具：圖標＋右下數量＋名稱；點一下看說明（加成道具可在說明裡使用）
- const sec=(title,keys)=>{const has=keys.filter(k=>S.items[k]);return has.length?`<h4>${title}</h4><div class="bgrid">`+has.map(k=>{const on=ITEMS[k].kind==='boost'&&active(k);
+ const sec=(title,keys)=>{const has=keys.filter(k=>S.items[k]||ITEMS[k].kind==='boost'&&active(k));return has.length?`<h4>${title}</h4><div class="bgrid">`+has.map(k=>{const on=ITEMS[k].kind==='boost'&&active(k);
   return `<button class="bcell${on?' on':''}" onclick="showItem('${k}')">${icon(k)}<em>${S.items[k]}</em><span>${ITEMS[k].n}</span></button>`}).join('')+'</div>':''};
  $('lbody').innerHTML=`<div class="cur"><span>${icon('GOLD')}龍門幣 <b>${S.lmd}</b></span><span>${icon('sprite_exp_card_t3')}作戰記錄 <b>${S.recs}</b></span></div>`
   +sec('收容道具',DEVS)+sec('誘捕道具',FEEDS)+sec('公開招募',EGGS)+sec('加成道具',['base','inst','shd','try'])+sec('精英化材料',Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='chip'))
