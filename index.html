@@ -10,7 +10,7 @@
 html,body{margin:0;height:100%;background:#111;color:#eee;font-family:"Microsoft JhengHei",sans-serif;overflow:hidden}
 #map{position:absolute;inset:0;background:#c9ccc3}
 .maplibregl-ctrl-attrib{font-size:9px;opacity:.6}
-.stn{position:relative;width:34px;height:64px;cursor:pointer}
+.stn{position:absolute;width:34px;height:64px;cursor:pointer}
 .stn i{position:absolute;left:15px;bottom:0;width:4px;height:40px;background:linear-gradient(#e8f4ff,#7aa6c9);border-radius:2px}
 .stn b{position:absolute;left:5px;top:0;width:24px;height:24px;transform:rotate(45deg);background:linear-gradient(135deg,#7fd8ff,#1f7fe0);border:2px solid #fff;border-radius:5px;box-shadow:0 0 12px #3fb6ff;animation:bob 2.4s ease-in-out infinite}
 .stn.cd b{background:linear-gradient(135deg,#e2b8ff,#8a4fd6);box-shadow:0 0 6px #b06cff}
@@ -168,6 +168,60 @@ button{border-radius:0}
 #tip{position:absolute;z-index:1300;display:none;width:220px;background:var(--ak-k);border-top:2px solid var(--ak-y);padding:8px 10px;box-shadow:0 4px 16px #000a;pointer-events:none}
 #tip b{font-size:14px}#tip span{float:right;color:var(--ak-y);font-size:12px}#tip p{margin:4px 0 0;color:#c8ccd2;font-size:12px;line-height:1.5}
 img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
+/* ===== 收容畫面 v2 ===== */
+#catch{background:radial-gradient(ellipse 80% 45% at 50% 64%,#2b4a5c 0,#16232c 45%,#0b1014 100%)}
+#catch .stage::before{background-image:linear-gradient(#23d1ff10 1px,transparent 1px),linear-gradient(90deg,#23d1ff10 1px,transparent 1px);background-size:28px 28px;
+ -webkit-mask:radial-gradient(ellipse 70% 50% at 50% 62%,#000 30%,transparent 75%);mask:radial-gradient(ellipse 70% 50% at 50% 62%,#000 30%,transparent 75%)}
+#catch .stage::after{content:'';left:50%;top:60%;bottom:auto;width:74%;height:13%;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(ellipse,#23d1ff33 0,#23d1ff11 55%,transparent 70%);border:2px solid #23d1ff66;box-shadow:0 0 24px #23d1ff44,inset 0 0 18px #23d1ff33;font-size:0}
+#cinfo{top:9%;left:50%;right:auto;transform:translateX(-50%);min-width:62%;background:linear-gradient(90deg,transparent,#0b0f13e6 15%,#0b0f13e6 85%,transparent);padding:8px 24px 10px;border-top:2px solid var(--ak-y)}
+#cinfo .cn{font-size:22px;letter-spacing:2px}
+#cinfo .cpv{font-size:11px;letter-spacing:2px}#cinfo .cpv b{font-size:24px}
+#ring{border-width:3px;border-style:solid;box-shadow:0 0 14px currentColor,inset 0 0 14px #23d1ff33}
+#target{width:70px;height:70px;border:2px dashed var(--ak-y);animation:spinr 6s linear infinite}
+@keyframes spinr{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#runBtn{width:40px;height:40px;clip-path:var(--cut);border:none;background:#0b0f13cc;font-size:18px}
+#hint{bottom:150px;font-size:11px;letter-spacing:1px;color:#8fb4c4}
+#ball{width:86px;height:86px;margin-left:-43px;bottom:36px;border-radius:0;border:none;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);
+ background:linear-gradient(160deg,#2f3a44,#11171c);box-shadow:none}
+#ball::before{content:'';position:absolute;inset:4px;clip-path:inherit;background:radial-gradient(circle at 50% 40%,#23d1ff33,transparent 70%),#0b0f13}
+#ball .ic{position:relative;width:54px;height:54px}
+#devBtn,#cookieBtn{width:58px;height:66px;bottom:46px;background:#0b0f13e6;border:none;border-bottom:2px solid var(--ak-c);font-size:11px}
+#cookieBtn{border-bottom-color:var(--ak-y)}#cookieBtn.on{background:#3a3000;color:var(--ak-y)}
+/* ===== 補給站地圖標記 v2 ===== */
+.stn{width:40px;height:70px}
+.stn s{left:4px;bottom:-6px;width:32px;height:12px;background:radial-gradient(ellipse,#23d1ff66,transparent 70%);animation:pulse 2.4s ease-out infinite}
+.stn i{left:18px;width:4px;height:42px;background:linear-gradient(#23d1ff,#16181b);border-radius:0}
+.stn b{left:6px;top:0;width:28px;height:28px;border:none;border-radius:0;transform:none;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);
+ background:linear-gradient(160deg,#8ff3ff,#13a6d8 55%,#075a80);box-shadow:none;filter:drop-shadow(0 0 6px #23d1ff)}
+.stn b::after{content:'';position:absolute;inset:7px;clip-path:inherit;background:#0b0f13;box-shadow:inset 0 0 0 2px #fff}
+.stn.cd b{background:linear-gradient(160deg,#c7ccd3,#6b7078);filter:none}.stn.cd s{animation:none;background:radial-gradient(ellipse,#0004,transparent 70%)}
+.stn.lure b{background:linear-gradient(160deg,#fff3a0,#ffd400 55%,#b38f00);filter:drop-shadow(0 0 8px #ffd400)}.stn.lure s{background:radial-gradient(ellipse,#ffd40088,transparent 70%)}
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
+/* ===== 補給站面板 v2 ===== */
+#station{background:radial-gradient(ellipse at 50% 28%,#173444 0,#0d151b 55%,#080b0e 100%)}
+#stDisc{position:relative;width:180px;height:180px;margin:28px 0 8px;transform:none;border:none;box-shadow:none;background:none;transition:none}
+#stDisc::before{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px dashed #23d1ff66;animation:spinr2 14s linear infinite}
+#stDisc::after{content:'';position:absolute;inset:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(160deg,#8ff3ff,#13a6d8 50%,#075a80);filter:drop-shadow(0 0 18px #23d1ff)}
+#stDisc i{position:absolute;inset:16px;z-index:1;border:none;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:#0b0f13 url(assets/icon/MTL_SL_BOSS3.png) center/62% no-repeat}
+#stDisc.spin{animation:spinhex .7s ease-out}#stDisc.spin::after{filter:drop-shadow(0 0 30px #fff)}
+#stDisc.cd::after{background:linear-gradient(160deg,#c7ccd3,#5b6068);filter:none}#stDisc.cd::before{border-color:#fff2;animation:none}#stDisc.cd i{filter:grayscale(1) brightness(.6)}
+#stDisc.lure::after{background:linear-gradient(160deg,#fff3a0,#ffd400 50%,#b38f00);filter:drop-shadow(0 0 18px #ffd400)}
+@keyframes spinr2{to{transform:rotate(360deg)}}@keyframes spinhex{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(.9)}100%{transform:rotate(360deg) scale(1)}}
+#stDist{margin-top:14px;font-size:12px;letter-spacing:1px}
+#stLure{background:#0b0f13;border:1px solid var(--ak-y);color:var(--ak-y);clip-path:var(--cut)}
+/* ===== 每日簽到 ===== */
+#daily{background:#000c;justify-content:center}
+.dlbox{margin:auto;width:90%;background:var(--ak-k);border-top:3px solid var(--ak-y);clip-path:var(--cut);padding:18px 14px}
+.dlbox h3{margin:2px 0 4px;font-size:20px}.dlgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.dl{background:#22262b;text-align:center;padding:6px 2px;font-size:11px;position:relative;border-bottom:2px solid #444}
+.dl .dd{color:#aab;margin-bottom:4px}.dl .di{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}.dl .di span{display:flex;flex-direction:column;align-items:center}.dl .ic{width:30px;height:30px}.dl em{font-style:normal;font-size:11px;margin-top:2px}.dl.done{opacity:.45}.dl.done::after{content:'✓';position:absolute;right:4px;top:2px;color:var(--ak-c);font-weight:700}
+.dl.today{border-bottom-color:var(--ak-y);background:#3a3000}.dl.d7{grid-column:span 2}
+#dlOk{width:100%;background:var(--ak-y);color:#111;font-weight:700}
+#menu .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;width:340px}
+#devBtn,#cookieBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#stDisc i{width:auto!important;height:auto!important}
+#stDisc,#stDisc.cd,#stDisc.lure{background:none!important;border:none!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -183,7 +237,7 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 <div id="near" class="hud"><div class="t"><span class="en">NEARBY</span>附近訊號</div><div class="l" id="nearList"></div></div>
 
 <div id="menu" class="panel"><div class="opts">
- <button id="opsBtn"><span>◆</span>幹員</button><button id="recBtn"><span>✉</span>招募</button><button id="dexBtn"><span>▤</span>圖鑑</button><button id="bagBtn"><span>▣</span>背包</button>
+ <button id="opsBtn"><span>◆</span>幹員</button><button id="dailyBtn"><span>✓</span>簽到</button><button id="recBtn"><span>✉</span>招募</button><button id="dexBtn"><span>▤</span>圖鑑</button><button id="bagBtn"><span>▣</span>背包</button>
  <button id="nearBtn"><span>◎</span>附近</button><button id="gpsBtn"><span>⌖</span><em id="gpsTxt" style="font-style:normal">定位</em></button><button id="meBtn"><span>☺</span>博士</button></div>
  <button id="menuClose" onclick="closePanel()">✕</button></div>
 <div id="catch" class="panel"><div class="stage" id="cstage"><div id="target"></div><div id="ring"></div>
@@ -194,6 +248,7 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 <div id="station" class="panel"><header><b><span class="en">SUPPLY POINT</span><span id="stName"></span></b><button class="alt" onclick="closePanel()">✕</button></header>
  <div class="stbody"><div id="stDisc"><i></i></div><p id="stDist" class="ds"></p><div id="stGot"></div><button id="stLure"></button></div></div>
 <div id="lvup" class="panel"><div class="lvbox"><span class="en">LEVEL UP</span><div class="lvn">Lv <b id="lvNum"></b></div><p id="lvRad"></p><div id="lvItems"></div><button id="lvOk">確認</button></div></div>
+<div id="daily" class="panel"><div class="dlbox"><span class="en">DAILY CHECK-IN</span><h3>每日簽到</h3><p class="ds" id="dlInfo"></p><div class="dlgrid" id="dlGrid"></div><button id="dlOk">簽到</button></div></div>
 <div id="pick"><div class="pbox"><header><b id="pickTitle"></b><button class="alt" id="pickClose">✕</button></header><div id="pickList"></div></div></div>
 </div>
 
@@ -392,6 +447,18 @@ setInterval(()=>{refreshWorld()},60000);
  document.addEventListener('pointerdown',e=>{if(tip.style.display==='block'&&!tip.contains(e.target))hide()});
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('img.ic'))e.preventDefault()});})();
 
+// ================= 每日簽到 =================
+// 7 天一輪，斷簽不歸零（只是不會跳天）；第 7 天大獎
+const DAILY=[{rec:5},{ap10:2,rec:3},{gacha:2},{rc3:1,rec:3},{ap60:2,gacha:2},{base:1,rec:5},{gacha10:2,rc4:1,inst:1}];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function openDaily(){S.daily=S.daily||{last:'',n:0};const done=S.daily.last===today(),cur=done?(S.daily.n-1+7)%7:S.daily.n%7;showPanel('daily');
+ $('dlInfo').textContent=done?'今天已經簽到過了，明天再來。':`第 ${cur+1} 天獎勵可以領取`;
+ $('dlGrid').innerHTML=DAILY.map((r,i)=>{const got=i<cur||(done&&i===cur),k=Object.keys(r)[0];
+  return `<div class="dl${got?' done':''}${i===cur&&!done?' today':''}${i===6?' d7':''}"><div class="dd">第 ${i+1} 天</div><div class="di">${Object.entries(r).map(([k,v])=>`<span>${icon(k)}<em>×${v}</em></span>`).join('')}</div></div>`}).join('');
+ $('dlOk').textContent=done?'關閉':'簽到領取';$('dlOk').onclick=()=>{if(!done){const r=DAILY[cur];for(const k in r)S.items[k]=(S.items[k]||0)+r[k];
+  S.daily={last:today(),n:S.daily.n+1};save();toast('簽到完成：'+Object.entries(r).map(([k,v])=>ITEMS[k].n+'×'+v).join('、'));}closePanel();};}
+setTimeout(()=>{S.daily=S.daily||{last:'',n:0};if(S.daily.last!==today()&&!curPanel)openDaily()},1200);
+
 // ================= 公開招募（孵化）=================
 // 最多 3 個招募位；放入招聘許可後走路累積距離，走滿就招募到對應稀有度的幹員
 const SLOTS=3;
@@ -415,7 +482,7 @@ function startRecruit(k){if(!S.items[k]||(S.slots||[]).length>=SLOTS)return;S.it
 let curStation=null;
 function openStation(st){curStation=st;showPanel('station');renderStation();}
 function renderStation(){const st=curStation;if(!st)return;const d=Math.round(dist(S.pos,[st.lat,st.lng])),cd=S.stations[st.key]||0,lu=S.lures[st.key]||0,now=Date.now();
- $('stName').textContent=st.name;$('stDist').textContent=d>SPIN_RANGE?`距離 ${d} 公尺・需走到 ${SPIN_RANGE} 公尺內`:cd>now?`補給冷卻中・${Math.ceil((cd-now)/60000)} 分鐘`:'左右滑動或點擊菱形進行補給';
+ $('stName').textContent=st.name;$('stDist').textContent=d>SPIN_RANGE?`距離 ${d} 公尺・需走到 ${SPIN_RANGE} 公尺內`:cd>now?`補給冷卻中・${Math.ceil((cd-now)/60000)} 分鐘`:'滑動或點擊補給站進行補給';
  $('stDisc').className=(cd>now?'cd':'')+(lu>now?' lure':'');
  $('stLure').innerHTML=lu>now?`${icon('try')}甜品擺放中・剩 ${Math.ceil((lu-now)/60000)} 分鐘`:`${icon('try')}擺上甜品拼盤（持有 ${S.items.try||0}）`;
  $('stLure').disabled=lu>now||!S.items.try;$('stGot').innerHTML='';}
@@ -528,7 +595,7 @@ $('cookieBtn').onclick=()=>{if(busy)return;if(feed){toast('已經使用了 '+ITE
  openPick(FEEDS,'給予幹員',k=>{S.items[k]--;feed=k;devLabel();play('c:'+catching.key,['Skill','Attack'],false,'Idle');toast(`給了 ${ITEMS[k].n}`);save()})};
 function ringTick(dt){if(busy)return;const sp=feed==='ap60'?.35:.7;ringR+=ringDir*dt*sp;if(ringR<.18){ringR=.18;ringDir=1}if(ringR>1){ringR=1;ringDir=-1}
  const size=appW()*.62*ringR;const r=$('ring');r.style.width=r.style.height=size+'px';
- r.style.borderColor=ringR<.35?'#6f6':ringR<.6?'#ffd400':'#23d1ff';}
+ r.style.borderColor=r.style.color=ringR<.35?'#6f6':ringR<.6?'#ffd400':'#23d1ff';}
 // 往上滑丟出收容道具
 function resetBall(){const b=$('ball');b.classList.remove('fly');b.style.transform='';b.style.opacity=1;}
 (()=>{const b=$('ball');let st=null;
@@ -603,7 +670,7 @@ $('nearBtn').onclick=()=>{listHead('<span class="en">NEARBY</span>附近訊號')
 function $(id){return document.getElementById(id)}
 let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',2600);}
 // 主畫面按鈕
-$('recBtn').onclick=openRecruit;
+$('recBtn').onclick=openRecruit;$('dailyBtn').onclick=openDaily;
 $('menuBtn').onclick=()=>showPanel('menu');
 $('near').onclick=()=>$('nearBtn').click();
 const openMe=()=>{showPanel('list');$('ltitle').textContent='博士';$('sortSel').style.display='none';
