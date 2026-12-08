@@ -131,6 +131,34 @@ button{border-radius:0}
 .stn i{background:linear-gradient(#3a3f46,#16181b);width:5px}
 .stn b{background:linear-gradient(135deg,#7ff0ff,#13a6d8 60%,#0a5f86);border:2px solid #16181b;border-radius:2px;box-shadow:0 0 14px #23d1ff}
 .stn.cd b{background:linear-gradient(135deg,#9aa0a8,#4a4f57);box-shadow:none}
+.ic{width:26px;height:26px;object-fit:contain;vertical-align:middle;flex-shrink:0}
+.ds{color:#9aa0a8;font-size:12px;line-height:1.5}.ds .ic{width:16px;height:16px;margin-right:2px}
+.panel h4{margin:14px 2px 6px;font-size:12px;color:var(--ak-y);letter-spacing:2px;border-bottom:1px solid #fff2;padding-bottom:4px}
+.cur{display:flex;gap:10px;margin-bottom:6px}.cur span{flex:1;background:#22262b;padding:8px;clip-path:var(--cut);font-size:13px}.cur .ic{width:22px;height:22px;margin-right:4px}
+.got{display:flex;align-items:center;gap:8px;background:#22262b;padding:6px 10px;margin:4px 0;clip-path:var(--cut)}.got span{flex:1;font-size:13px}.got .ic{width:34px;height:34px}
+.xpi{flex:0 0 34px!important;font:700 11px Consolas;color:var(--ak-c);text-align:center}
+.opc{background:#22262b;clip-path:var(--cut);padding:8px 4px;text-align:center;cursor:pointer;border-top:2px solid #444}.opc:hover{border-top-color:var(--ak-y)}
+.opc .on{font-size:13px;font-weight:700;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhead{display:flex;align-items:center;justify-content:space-around;gap:8px;padding:6px 0 10px;text-align:center}.dhead img{width:40px}.dhead .ds{display:block}.cp.big{font-size:30px}
+.iv{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px}.iv span{width:30px;color:#aaa}.iv i{height:6px;background:var(--ak-y);display:block;max-width:150px}.iv em{font-style:normal;color:#aaa}
+.tag{font-size:10px;background:var(--ak-y);color:#111;padding:0 4px}
+.stn.lure b{box-shadow:0 0 18px var(--ak-y),0 0 4px #fff;border-color:var(--ak-y)}
+.stbody{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px;overflow:auto}
+#stDisc{width:150px;height:150px;margin:36px 0 20px;flex-shrink:0;transform:rotate(45deg);background:linear-gradient(135deg,#7ff0ff,#13a6d8 55%,#0a5f86);border:4px solid #fff;box-shadow:0 0 30px #23d1ff99;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .7s}
+#stDisc i{width:54px;height:54px;border:3px solid #ffffffaa}#stDisc.spin{transform:rotate(405deg)}#stDisc.cd{background:linear-gradient(135deg,#a4a9b0,#4a4f57);box-shadow:none}#stDisc.lure{border-color:var(--ak-y)}
+#stGot{width:100%;max-width:300px}#stLure{margin-top:14px;display:flex;align-items:center;gap:6px}
+#lvup{background:#000c;justify-content:center}
+.lvbox{margin:auto;width:84%;background:var(--ak-k);border-top:3px solid var(--ak-y);clip-path:var(--cut);padding:20px;text-align:center}
+.lvn{font:700 22px Consolas;margin:6px 0}.lvn b{font-size:52px;color:var(--ak-y)}#lvItems{text-align:left;max-height:40vh;overflow:auto;margin:10px 0}#lvOk{width:100%;background:var(--ak-y);color:#111;font-weight:700}
+#pick{position:absolute;inset:0;z-index:1150;background:#000a;display:none;align-items:flex-end}
+#pick .pbox{width:100%;max-height:70%;background:var(--ak-k);border-top:3px solid var(--ak-y);display:flex;flex-direction:column}
+#pick header{display:flex;align-items:center;padding:10px}#pick header b{flex:1}
+#pickList{overflow:auto;padding:0 10px 14px}
+.pk{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;width:100%;text-align:left;background:#22262b;margin:5px 0;clip-path:var(--cut);align-items:center;color:#fff}
+.pk .ic{grid-row:1/3;width:44px;height:44px}.pk small{color:#9aa0a8;font-size:11px;grid-column:2}.pk em{grid-row:1/3;grid-column:3;font-style:normal;color:var(--ak-y)}.pk:disabled{opacity:.4}
+#ball{display:flex;align-items:center;justify-content:center}#ball .ic{width:46px;height:46px;pointer-events:none;filter:drop-shadow(0 0 4px #000)}
+#devBtn .ic,#cookieBtn .ic{width:30px;height:30px}
+#radtxt .fx{margin-left:6px}#radtxt .ic{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -154,6 +182,10 @@ button{border-radius:0}
  <button id="cookieBtn"></button><div id="ball"></div><button id="devBtn"></button></div></div>
 <div id="list" class="panel"><header><b id="ltitle"></b><select id="sortSel" style="display:none"><option value="cp">依作戰值</option><option value="r">依星級</option><option value="t">依時間</option></select><button class="alt" onclick="closePanel()">關閉</button></header><div class="body" id="lbody"></div></div>
 <div id="detail" class="panel"><header><b id="dtitle"></b><button class="alt" onclick="openOps()">返回</button></header><div id="detailSpine"></div><div class="body" id="dbody"></div></div>
+<div id="station" class="panel"><header><b><span class="en">SUPPLY POINT</span><span id="stName"></span></b><button class="alt" onclick="closePanel()">✕</button></header>
+ <div class="stbody"><div id="stDisc"><i></i></div><p id="stDist" class="ds"></p><div id="stGot"></div><button id="stLure"></button></div></div>
+<div id="lvup" class="panel"><div class="lvbox"><span class="en">LEVEL UP</span><div class="lvn">Lv <b id="lvNum"></b></div><p id="lvRad"></p><div id="lvItems"></div><button id="lvOk">確認</button></div></div>
+<div id="pick"><div class="pbox"><header><b id="pickTitle"></b><button class="alt" id="pickClose">✕</button></header><div id="pickList"></div></div></div>
 </div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -168,7 +200,29 @@ const OPMAP=Object.fromEntries(OPS.map(o=>[o.id,o]));
 // 星級：出現權重、基礎捕獲率、逃跑率、作戰值基礎
 const RAR={1:{w:6,catch:.8,flee:.03,base:160},2:{w:12,catch:.7,flee:.05,base:220},3:{w:45,catch:.55,flee:.08,base:300},4:{w:26,catch:.38,flee:.14,base:420},5:{w:11,catch:.22,flee:.22,base:560},6:{w:2,catch:.11,flee:.32,base:720}};
 const CLASSMUL={'先鋒':[1,1,.9],'近衛':[1.15,.95,1],'重裝':[.8,1.3,1.2],'狙擊':[1.15,.85,.85],'術師':[1.25,.8,.8],'醫療':[.85,1,.95],'輔助':[.9,1,.95],'特種':[1.05,1,.9]};
-const ITEMS={dev:{n:'收容裝置',mul:1},dev2:{n:'高級收容裝置',mul:1.6},dev3:{n:'特級收容裝置',mul:2.2},cookie:{n:'信賴餅乾',d:'下一次投擲捕獲率 ×1.5'}};
+// 道具：名稱與圖示皆為方舟本家物品（item_table.json iconId）；kind 決定用途
+const CLS_CODE={'先鋒':'PIO','近衛':'GRD','重裝':'TNK','狙擊':'SNP','術師':'CST','醫療':'MED','輔助':'SUP','特種':'SPC'};
+const ITEMS={
+ rec:    {n:'招聘許可',    ic:'TKT_RECRUIT',     kind:'dev',mul:1,   d:'基本的收容道具。'},
+ gacha:  {n:'尋訪憑證',    ic:'TKT_GACHA',       kind:'dev',mul:1.5, d:'收容成功率 ×1.5。Lv8 起可從補給站取得。'},
+ gacha10:{n:'十連尋訪憑證',ic:'TKT_GACHA_10',    kind:'dev',mul:2,   d:'收容成功率 ×2。Lv16 起可從補給站取得。'},
+ classic:{n:'中堅尋訪憑證',ic:'classic_gacha',   kind:'dev',mul:99,  d:'必定收容成功。只能從升級獎勵取得。'},
+ ap10:   {n:'應急理智小樣',ic:'ap_supply_lt_10', kind:'feed',d:'讓幹員比較願意跟你走：下一次收容成功率 ×1.5。'},
+ ap60:   {n:'應急理智合劑',ic:'ap_supply_lt_60', kind:'feed',d:'讓幹員冷靜：判定圈縮放變慢，逃跑機率減半。'},
+ ap100:  {n:'應急理智頂液',ic:'ap_supply_lt_100',kind:'feed',d:'下一次收容成功率 ×2.5。'},
+ gold3:  {n:'赤金',        ic:'MTL_GOLD3',       kind:'feed',d:'收容成功時，龍門幣與作戰記錄加倍。'},
+ ap120:  {n:'應急理智濃縮液',ic:'ap_supply_lt_120',kind:'feed',d:'收容成功率 ×1.8，成功時作戰記錄 ×2.5。只能從升級獎勵取得。'},
+ base:   {n:'無人機',      ic:'AP_BASE',         kind:'boost',d:'放出無人機巡邏 30 分鐘，每分鐘在你附近吸引一位幹員。',min:30},
+ try:    {n:'演習券',      ic:'TKT_TRY',         kind:'lure',d:'在補給站舉辦演習 30 分鐘，每 2 分鐘吸引一位幹員到補給站附近（所有人可見）。',min:30},
+ inst:   {n:'加急許可',    ic:'TKT_INST_FIN',    kind:'boost',d:'30 分鐘內獲得的經驗加倍。',min:30},
+ shd:    {n:'合成玉',      ic:'DIAMOND_SHD',     kind:'boost',d:'30 分鐘內收容獲得的龍門幣 ×1.5。',min:30},
+};
+for(const [c,k] of Object.entries(CLS_CODE)){ITEMS['chip1'+k]={n:c+'芯片',ic:`MTL_ASC_${k}1`,kind:'chip',d:`${c}幹員精英化階段 1 所需。`};
+ ITEMS['chip2'+k]={n:c+'芯片組',ic:`MTL_ASC_${k}2`,kind:'chip',d:`4、5 星${c}幹員精英化階段 2 所需。`};
+ ITEMS['chip3'+k]={n:c+'雙芯片',ic:`MTL_ASC_${k}3`,kind:'chip',d:`6 星${c}幹員精英化階段 2 所需。`};}
+const DEVS=['rec','gacha','gacha10','classic'],FEEDS=['ap10','ap60','ap100','gold3','ap120'];
+const icon=k=>`<img class="ic" src="assets/icon/${ITEMS[k]?ITEMS[k].ic:k}.png" alt="">`;
+const ELITE_MUL=[1,1.2,1.45];
 
 // ================= 數值 =================
 const radiusOf=L=>Math.min(500,80+15*(L-1));          // 偵測範圍（公尺）
@@ -177,12 +231,22 @@ const SPIN_RANGE=60;                                   // 補給站互動距離
 const SPAWN_CELL=.0015, STATION_CELL=.003, SLOT_MIN=15; // 約 160 公尺、330 公尺、15 分鐘換一批
 function cpOf(m){const o=OPMAP[m.id],b=RAR[o.r].base,k=CLASSMUL[o.c];
  const a=(b*k[0]+m.iv[0]*12),d=(b*k[1]+m.iv[1]*12),h=(b*k[2]+m.iv[2]*12);
- return Math.max(10,Math.floor(Math.sqrt(a*a*d*h)/1000*(0.3+0.07*m.lv)));}
+ return Math.max(10,Math.floor(Math.sqrt(a*a*d*h)/1000*(0.3+0.07*m.lv)*ELITE_MUL[m.e||0]));}
+const lvCap=m=>S.lv+5+(m.e||0)*5;                                  // 幹員等級上限
+const upCost=m=>({recs:2+Math.floor(m.lv/5),lmd:200+m.lv*120});    // 強化：作戰記錄＋龍門幣
+// 精英化：1～2 星不能精英化、3 星只到精英 1（同本家）
+function eliteCost(m){const o=OPMAP[m.id],e=m.e||0,k=CLS_CODE[o.c];
+ if(o.r<=2||e>=2||(o.r===3&&e>=1))return null;
+ if(e===0)return{need:10,lmd:2000*o.r,recs:10,chip:'chip1'+k,cn:Math.max(1,o.r-2)};
+ return{need:20,lmd:8000*o.r,recs:30,chip:(o.r===6?'chip3':'chip2')+k,cn:o.r===6?3:o.r-2};}
 
 // ================= 存檔 =================
-const KEY='rhodesCatch.v1';
-const newSave=()=>({lv:1,xp:0,items:{dev:20,dev2:0,dev3:0,cookie:0},ops:[],seen:{},caught:{},gone:{},stations:{},recs:0,uid:1,pos:[25.0478,121.5170],gps:false});
+const KEY='rhodesCatch.v2';
+const newSave=()=>({lv:1,xp:0,items:{rec:30,base:1,inst:1,ap10:3},ops:[],seen:{},caught:{},gone:{},stations:{},recs:0,lmd:0,uid:1,
+ pos:[25.0478,121.5170],gps:false,fx:{},inc:{},lures:{}});
 let S=Object.assign(newSave(),JSON.parse(localStorage.getItem(KEY)||'{}'));
+for(const k of ['fx','inc','lures','items'])S[k]=S[k]||{};
+const active=k=>(S.fx[k]||0)>Date.now();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 setInterval(save,4000);
 
@@ -198,6 +262,20 @@ function pickOp(R,L){const bonus=Math.min(1.5,L/20);const w={1:RAR[1].w,2:RAR[2]
 function spawnsIn(cx,cy,slot){const R=rng(hash('sp',cx,cy,slot));const n=1+Math.floor(R()*3);const out=[];
  for(let i=0;i<n;i++){const lat=(cy+R())*SPAWN_CELL,lng=(cx+R())*SPAWN_CELL;const o=pickOp(R,S.lv);
   out.push({key:`${cx}:${cy}:${slot}:${i}`,lat,lng,op:o,iv:[0,0,0].map(()=>Math.floor(R()*16)),lv:Math.max(1,Math.min(S.lv,1+Math.floor(R()*S.lv)))})}
+ return out;}
+function makeSpawn(R,lat,lng,key){const o=pickOp(R,S.lv);return{key,lat,lng,op:o,iv:[0,0,0].map(()=>Math.floor(R()*16)),lv:Math.max(1,Math.min(S.lv,1+Math.floor(R()*S.lv)))};}
+// 無人機：啟用期間每分鐘在「當下位置」附近 15～40 公尺生成一位，停留 15 分鐘
+// 演習券：補給站周圍 10～35 公尺每 2 分鐘生成一位，停留 10 分鐘
+function extraSpawns(){const now=Date.now(),mi=Math.floor(now/60000),out=[];
+ if(active('base')&&!S.inc[mi]){const R=rng(hash('inc',mi,S.uid)),a=R()*Math.PI*2,r=(15+R()*25)/111320;
+  S.inc[mi]=[S.pos[0]+Math.sin(a)*r,S.pos[1]+Math.cos(a)*r/Math.cos(S.pos[0]*Math.PI/180)];}
+ for(const k in S.inc){if(mi-k>15){delete S.inc[k];continue}const [lat,lng]=S.inc[k];out.push(makeSpawn(rng(hash('incop',k)),lat,lng,'inc:'+k));}
+ const s2=Math.floor(now/120000);
+ for(const sk in S.lures){const until=S.lures[sk];if(until<now-600000){delete S.lures[sk];continue}
+  const [cx,cy,i]=sk.split(':').map(Number),st=stationsIn(cx,cy)[i];if(!st)continue;
+  const start=Math.floor((until-ITEMS.try.min*60000)/120000);
+  for(let s=Math.max(start,s2-4);s<=Math.min(s2,Math.floor(until/120000));s++){const R=rng(hash('lure',sk,s)),a=R()*Math.PI*2,r=(10+R()*25)/111320;
+   out.push(makeSpawn(R,st.lat+Math.sin(a)*r,st.lng+Math.cos(a)*r/Math.cos(st.lat*Math.PI/180),`lure:${sk}:${s}`));}}
  return out;}
 // 補給站：每格（約 330 公尺）保證 1～3 個，位置永久固定
 const ST_NAMES=['企鵝物流配送點','可露希爾商店','羅德島移動補給點','龍門近衛局崗哨','源石研究前哨','黑鋼國際聯絡處','萊茵生命聯絡站','叙拉古中轉站','炎國驛站','卡西米爾補給亭'];
@@ -248,10 +326,14 @@ function refreshWorld(){
   if(d<=rad){visible.push(s);S.seen[s.op.id]=1;
    want.set('o'+s.key,()=>{const el=document.createElement('div');el.className='hit';el.onclick=()=>startCatch(s);return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([s.lng,s.lat]).addTo(map)});}
   else if(d<=rad*2)nearbyCnt++;}
+ // 無人機（誘餌）與演習券（補給站誘餌）吸引來的幹員
+ for(const s of extraSpawns()){if(S.gone[s.key])continue;const d=dist(pos,[s.lat,s.lng]);
+  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;
+   want.set('o'+s.key,()=>{const el=document.createElement('div');el.className='hit';el.onclick=()=>startCatch(s);return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([s.lng,s.lat]).addTo(map)});}}
  const ss=3,sx=Math.floor(pos[1]/STATION_CELL),sy=Math.floor(pos[0]/STATION_CELL);
  for(let dx=-ss;dx<=ss;dx++)for(let dy=-ss;dy<=ss;dy++)for(const st of stationsIn(sx+dx,sy+dy)){
-  const cd=(S.stations[st.key]||0)>Date.now();
-  want.set('s'+st.key+cd,()=>{const el=document.createElement('div');el.className='stn'+(cd?' cd':'');el.title=st.name;el.innerHTML='<s></s><i></i><b></b>';el.onclick=()=>spin(st);
+  const cd=(S.stations[st.key]||0)>Date.now(),lu=(S.lures[st.key]||0)>Date.now();
+  want.set('s'+st.key+cd+lu,()=>{const el=document.createElement('div');el.className='stn'+(cd?' cd':'')+(lu?' lure':'');el.title=st.name;el.innerHTML='<s></s><i></i><b></b>';el.onclick=()=>openStation(st);
    return new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([st.lng,st.lat]).addTo(map)});}
  syncMarkers(want);
  if(map.getSource('rad')){map.getSource('rad').setData(circleGeo(pos,rad));map.getSource('spin').setData(circleGeo(pos,SPIN_RANGE))}
@@ -285,26 +367,55 @@ $('gpsBtn').onclick=()=>setGps(!S.gps);
 setInterval(()=>{refreshWorld()},60000);
 
 // ================= 補給站 =================
-function spin(st){const d=dist(S.pos,[st.lat,st.lng]);
- if(d>SPIN_RANGE){toast(`${st.name}：距離 ${Math.round(d)} 公尺，需在 ${SPIN_RANGE} 公尺內`);return}
- const cd=S.stations[st.key]||0;if(cd>Date.now()){toast(`${st.name}：${Math.ceil((cd-Date.now())/60000)} 分鐘後可再補給`);return}
- const R=rng(hash(st.key,Date.now()));const got={dev:3+Math.floor(R()*3)};
- if(S.lv>=5&&R()<.5)got.dev2=1+Math.floor(R()*2);if(S.lv>=12&&R()<.25)got.dev3=1;if(R()<.3)got.cookie=1;
+// 點補給站開啟面板（像 Pokemon GO 的補給站畫面）：左右滑動菱形＝補給；可設置演習券
+let curStation=null;
+function openStation(st){curStation=st;showPanel('station');renderStation();}
+function renderStation(){const st=curStation;if(!st)return;const d=Math.round(dist(S.pos,[st.lat,st.lng])),cd=S.stations[st.key]||0,lu=S.lures[st.key]||0,now=Date.now();
+ $('stName').textContent=st.name;$('stDist').textContent=d>SPIN_RANGE?`距離 ${d} 公尺・需走到 ${SPIN_RANGE} 公尺內`:cd>now?`補給冷卻中・${Math.ceil((cd-now)/60000)} 分鐘`:'左右滑動或點擊菱形進行補給';
+ $('stDisc').className=(cd>now?'cd':'')+(lu>now?' lure':'');
+ $('stLure').innerHTML=lu>now?`${icon('try')}演習進行中・剩 ${Math.ceil((lu-now)/60000)} 分鐘`:`${icon('try')}舉辦演習（持有 ${S.items.try||0}）`;
+ $('stLure').disabled=lu>now||!S.items.try;$('stGot').innerHTML='';}
+function doSpin(){const st=curStation;if(!st)return;const d=dist(S.pos,[st.lat,st.lng]);
+ if(d>SPIN_RANGE){toast(`距離 ${Math.round(d)} 公尺，需在 ${SPIN_RANGE} 公尺內`);return}
+ if((S.stations[st.key]||0)>Date.now()){toast('補給冷卻中');return}
+ const R=rng(hash(st.key,Date.now())),L=S.lv,got={rec:3+Math.floor(R()*2)};
+ if(L>=8&&R()<.5)got.gacha=1+Math.floor(R()*2);
+ if(L>=16&&R()<.3)got.gacha10=1;
+ if(L>=3&&R()<.35)got.ap10=1;
+ if(L>=14&&R()<.2)got.ap60=1;
+ if(L>=20&&R()<.06)got.ap100=1;
+ if(L>=18&&R()<.2)got.gold3=1;
+ const ck=Object.values(CLS_CODE)[Math.floor(R()*8)];
+ if(L>=10&&R()<.12)got['chip1'+ck]=1;if(L>=20&&R()<.05)got['chip2'+ck]=1;if(L>=25&&R()<.03)got['chip3'+ck]=1;
  for(const k in got)S.items[k]=(S.items[k]||0)+got[k];
  S.stations[st.key]=Date.now()+5*60000;addXp(50);
- toast(`${st.name}：`+Object.entries(got).map(([k,v])=>ITEMS[k].n+'×'+v).join('、')+'，經驗 +50');refreshWorld();save();}
+ const disc=$('stDisc');disc.classList.add('spin');setTimeout(()=>disc.classList.remove('spin'),700);
+ renderStation();$('stGot').innerHTML=Object.entries(got).map(([k,v])=>`<div class="got">${icon(k)}<span>${ITEMS[k].n}</span><b>×${v}</b></div>`).join('')+`<div class="got"><span class="xpi">EXP</span><span>經驗</span><b>+${active('inst')?100:50}</b></div>`;
+ refreshWorld();save();}
+function setLure(){const st=curStation;if(!st||!S.items.try)return;if(dist(S.pos,[st.lat,st.lng])>SPIN_RANGE){toast(`需在 ${SPIN_RANGE} 公尺內才能舉辦演習`);return}
+ S.items.try--;S.lures[st.key]=Date.now()+ITEMS.try.min*60000;toast('演習開始，30 分鐘內會吸引幹員過來');renderStation();refreshWorld();save();}
+(()=>{let sx=null;const d=$('stDisc');d.addEventListener('pointerdown',e=>{sx=e.clientX});
+ d.addEventListener('pointerup',e=>{if(sx===null)return;sx=null;doSpin();});})();
+$('stLure').onclick=setLure;
 
 // ================= 經驗 =================
-function addXp(v){S.xp+=v;let up=false;while(S.xp>=xpNeed(S.lv)&&S.lv<40){S.xp-=xpNeed(S.lv);S.lv++;up=true}
- if(up){toast(`升到 Lv${S.lv}！偵測範圍 ${radiusOf(S.lv)} 公尺`);refreshWorld()}hud();}
+// 升級獎勵（同 Pokemon GO：每級給道具，特定等級解鎖新道具）
+function lvReward(L){const r={rec:15};if(L>=3)r.ap10=5;if(L>=8)r.gacha=10;if(L>=16)r.gacha10=5;if(L>=14)r.ap60=5;if(L>=18)r.gold3=5;if(L>=20)r.ap100=2;
+ if(L%5===0){r.base=1;r.inst=1;r.try=1}if(L%10===0){r.classic=1;r.shd=1;r.ap120=1}return r;}
+let pendingLv=[];
+function addXp(v){if(active('inst'))v*=2;S.xp+=v;let up=false;while(S.xp>=xpNeed(S.lv)&&S.lv<40){S.xp-=xpNeed(S.lv);S.lv++;up=true;
+  const r=lvReward(S.lv);for(const k in r)S.items[k]=(S.items[k]||0)+r[k];pendingLv.push([S.lv,r]);}
+ if(up){refreshWorld();setTimeout(showLvUp,curPanel?1600:200)}hud();}
+function showLvUp(){if(!pendingLv.length)return;if(curPanel==='catch'){setTimeout(showLvUp,1500);return}const [L,r]=pendingLv.shift();
+ showPanel('lvup');$('lvNum').textContent=L;$('lvRad').textContent=`偵測範圍 ${radiusOf(L)} 公尺`;
+ $('lvItems').innerHTML=Object.entries(r).map(([k,v])=>`<div class="got">${icon(k)}<span>${ITEMS[k].n}</span><b>×${v}</b></div>`).join('');}
+$('lvOk').onclick=()=>{closePanel();if(pendingLv.length)setTimeout(showLvUp,200)};
 function appW(){return $('app').clientWidth}function appH(){return $('app').clientHeight}
 function hud(){$('lv').textContent=S.lv;$('xpfill').style.width=(S.xp/xpNeed(S.lv)*100)+'%';
  const near=[...visible].sort((a,b)=>b.op.r-a.op.r).slice(0,3);
  $('nearList').innerHTML=near.length?near.map(s=>`<div class="l"><span class="star">${'★'.repeat(s.op.r)}</span> ${s.op.n}</div>`).join(''):'<div class="l">範圍內沒有幹員</div>';
- $('radtxt').textContent=`偵測 ${radiusOf(S.lv)}m・範圍內 ${visible.length}`;}
-function hudOld(){
- $('xpbar').firstChild.style.width=(S.xp/xpNeed(S.lv)*100)+'%';
- $('radtxt').innerHTML=`偵測 ${radiusOf(S.lv)}m<br>範圍內 ${visible.length}`;}
+ const fx=['base','inst','shd'].filter(active).map(k=>`${icon(k)}${Math.ceil((S.fx[k]-Date.now())/60000)}′`).join(' ');
+ $('radtxt').innerHTML=`偵測 ${radiusOf(S.lv)}m・範圍內 ${visible.length}`+(fx?`<span class="fx">${fx}</span>`:'');}
 
 // ================= Spine 繪製 =================
 const fx=$('fx');const gl=fx.getContext('webgl',{alpha:true,premultipliedAlpha:true});
@@ -352,73 +463,94 @@ function render(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;frame++;
 requestAnimationFrame(render);
 
 // ================= 收容 =================
-let catching=null,ringR=1,ringDir=-1,curDev='dev',useCookie=false,busy=false;
+let catching=null,ringR=1,ringDir=-1,curDev='rec',feed=null,busy=false;
 function startCatch(s){if(dist(S.pos,[s.lat,s.lng])>radiusOf(S.lv)){toast('超出偵測範圍');return}
- catching=s;busy=false;useCookie=false;showPanel('catch');ringR=1;
- const o=s.op;$('cinfo').innerHTML=`<div class="cpv">作戰值 <b>${cpOf({id:o.id,iv:s.iv,lv:s.lv})}</b></div><b>${o.n}</b><br><span class="star">${'★'.repeat(o.r)}</span> <span class="cls">${o.c}</span>`;
- if(!S.items[curDev])curDev=['dev','dev2','dev3'].find(k=>S.items[k])||'dev';resetBall();devLabel();}
-function devLabel(){$('devBtn').innerHTML=`${ITEMS[curDev].n.replace('收容裝置','')||'一般'}<br>裝置×${S.items[curDev]||0}`;
- $('ball').className=curDev==='dev2'?'k2':curDev==='dev3'?'k3':'';
- $('cookieBtn').innerHTML=`信賴餅乾<br>×${S.items.cookie||0}`;$('cookieBtn').classList.toggle('on',useCookie);}
-$('devBtn').onclick=()=>{const ks=['dev','dev2','dev3'].filter(k=>S.items[k]);if(!ks.length)return;curDev=ks[(ks.indexOf(curDev)+1)%ks.length];devLabel()};
-$('cookieBtn').onclick=()=>{if(!S.items.cookie){toast('沒有信賴餅乾');return}useCookie=!useCookie;devLabel()};
-function ringTick(dt){if(busy)return;ringR+=ringDir*dt*.7;if(ringR<.18){ringR=.18;ringDir=1}if(ringR>1){ringR=1;ringDir=-1}
+ catching=s;busy=false;feed=null;showPanel('catch');ringR=1;
+ const o=s.op;$('cinfo').innerHTML=`<div class="cpv">作戰值 <b>${cpOf({id:o.id,iv:s.iv,lv:s.lv})}</b></div><div class="cn">${o.n}</div><span class="star">${'★'.repeat(o.r)}</span> <span class="cls">${o.c}</span>`;
+ if(!S.items[curDev])curDev=DEVS.find(k=>S.items[k])||'rec';resetBall();devLabel();}
+function devLabel(){$('ball').innerHTML=icon(curDev);$('devBtn').innerHTML=`${icon(curDev)}<span>×${S.items[curDev]||0}</span>`;
+ $('cookieBtn').innerHTML=feed?`${icon(feed)}<span>使用中</span>`:`${icon('ap10')}<span>理智</span>`;$('cookieBtn').classList.toggle('on',!!feed);}
+// 道具選單（收容裝置／理智藥劑）
+function openPick(list,title,onPick){const box=$('pick');box.style.display='flex';$('pickTitle').textContent=title;
+ $('pickList').innerHTML=list.map(k=>`<button class="pk" data-k="${k}" ${S.items[k]?'':'disabled'}>${icon(k)}<b>${ITEMS[k].n}</b><small>${ITEMS[k].d}</small><em>×${S.items[k]||0}</em></button>`).join('');
+ $('pickList').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{box.style.display='none';onPick(b.dataset.k)});}
+$('pickClose').onclick=()=>$('pick').style.display='none';
+$('devBtn').onclick=()=>{if(busy)return;openPick(DEVS,'選擇收容道具',k=>{curDev=k;devLabel()})};
+$('cookieBtn').onclick=()=>{if(busy)return;if(feed){toast('已經使用了 '+ITEMS[feed].n);return}
+ openPick(FEEDS,'給予幹員',k=>{S.items[k]--;feed=k;devLabel();play('c:'+catching.key,['Skill','Attack'],false,'Idle');toast(`給了 ${ITEMS[k].n}`);save()})};
+function ringTick(dt){if(busy)return;const sp=feed==='ap60'?.35:.7;ringR+=ringDir*dt*sp;if(ringR<.18){ringR=.18;ringDir=1}if(ringR>1){ringR=1;ringDir=-1}
  const size=appW()*.62*ringR;const r=$('ring');r.style.width=r.style.height=size+'px';
  r.style.borderColor=ringR<.35?'#6f6':ringR<.6?'#ffd400':'#23d1ff';}
-// 往上滑丟出收容裝置
+// 往上滑丟出收容道具
 function resetBall(){const b=$('ball');b.classList.remove('fly');b.style.transform='';b.style.opacity=1;}
 (()=>{const b=$('ball');let st=null;
- b.addEventListener('pointerdown',e=>{if(busy)return;st={x:e.clientX,y:e.clientY,t:performance.now()};b.setPointerCapture(e.pointerId)});
+ b.addEventListener('pointerdown',e=>{if(busy)return;st={x:e.clientX,y:e.clientY};b.setPointerCapture(e.pointerId)});
  b.addEventListener('pointermove',e=>{if(st)b.style.transform=`translate(${e.clientX-st.x}px,${Math.min(0,e.clientY-st.y)}px)`});
  b.addEventListener('pointerup',e=>{if(!st)return;const dy=e.clientY-st.y,dx=e.clientX-st.x;st=null;
   if(dy<-70)throwBall(dx);else b.style.transform='';});})();
-function throwBall(dx=0){if(busy||!catching)return;if(!S.items[curDev]){toast('沒有收容裝置了，去補給站補充');resetBall();return}
+function throwBall(dx=0){if(busy||!catching)return;if(!S.items[curDev]){toast(`沒有${ITEMS[curDev].n}了，去補給站補充`);resetBall();return}
  const b=$('ball'),miss=Math.abs(dx)>appW()*.35;b.classList.add('fly');
  const up=-(b.offsetTop-$('cstage').clientHeight*.5+42);b.style.transform=`translate(${dx*.6}px,${up}px) scale(.45)`;
- if(miss){busy=true;S.items[curDev]--;toast('沒丟中！');setTimeout(()=>{busy=false;resetBall();devLabel()},700);return}
- busy=true;S.items[curDev]--;const s=catching,o=s.op;setTimeout(()=>{b.style.opacity=0},550);
+ busy=true;S.items[curDev]--;
+ if(miss){toast('沒丟中！');setTimeout(()=>{busy=false;resetBall();devLabel()},700);save();return}
+ const s=catching,o=s.op,dev=curDev,fd=feed;setTimeout(()=>{b.style.opacity=0},550);
  const q=ringR<.35?[2,'完美！']:ringR<.6?[1.5,'很好！']:[1,''];
- let p=RAR[o.r].catch*ITEMS[curDev].mul*q[0]*(useCookie?1.5:1)*(1-Math.min(.4,s.lv/100));
- if(useCookie){S.items.cookie--;useCookie=false}
- p=Math.min(.97,p);const key='c:'+s.key;play(key,['Skill','Attack'],false,'Idle');
- toast((q[1]?q[1]+' ':'')+'收容中…');
- setTimeout(()=>{if(Math.random()<p){
-   const m={uid:S.uid++,id:o.id,iv:s.iv,lv:s.lv,t:Date.now()};S.ops.push(m);S.gone[s.key]=1;
-   const isNew=!S.caught[o.id];S.caught[o.id]=(S.caught[o.id]||0)+1;S.recs+=3;
+ const fm=fd==='ap10'?1.5:fd==='ap100'?2.5:fd==='ap120'?1.8:1;
+ let p=dev==='classic'?1:Math.min(.97,RAR[o.r].catch*ITEMS[dev].mul*q[0]*fm*(1-Math.min(.4,s.lv/100)));
+ const key='c:'+s.key;toast((q[1]?q[1]+' ':'')+'收容中…');
+ setTimeout(()=>{feed=null;
+  if(Math.random()<p){
+   const m={uid:S.uid++,id:o.id,iv:s.iv,lv:s.lv,e:0,t:Date.now()};S.ops.push(m);S.gone[s.key]=1;
+   const isNew=!S.caught[o.id];S.caught[o.id]=(S.caught[o.id]||0)+1;
+   const dbl=fd==='gold3'?2:1,recs=Math.round(3*(fd==='ap120'?2.5:dbl)),lmd=Math.round(100*dbl*(active('shd')?1.5:1));S.recs+=recs;S.lmd+=lmd;
    addXp(100+Math.max(0,o.r-3)*100+(q[0]>1?50:0)+(isNew?500:0));
-   toast(`收容成功：${o.n}（作戰值 ${cpOf(m)}）${isNew?'　新幹員！':''}　作戰紀錄 +3`);closePanel();refreshWorld();
-  }else if(Math.random()<RAR[o.r].flee){S.gone[s.key]=1;toast(o.n+' 離開了…');closePanel();refreshWorld();}
+   toast(`收容成功：${o.n}${isNew?'（新幹員！）':''}　作戰記錄 +${recs}　龍門幣 +${lmd}`);closePanel();refreshWorld();
+  }else if(Math.random()<RAR[o.r].flee*(fd==='ap60'?.5:1)){S.gone[s.key]=1;toast(o.n+' 離開了…');closePanel();refreshWorld();}
   else{toast('收容失敗，再試一次');busy=false;resetBall();devLabel();play(key,'Idle',true)}
   save();},1500);}
 $('runBtn').onclick=()=>closePanel();
-
 // ================= 面板 =================
 let curPanel=null,detailOp=null;
 function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.style.display='none');curPanel=id;if(id)$(id).style.display='flex';
- document.querySelectorAll('.hud,#pad').forEach(e=>e.style.display=id?'none':'');}
-function closePanel(){showPanel(null);catching=null;detailOp=null;}
-$('bagBtn').onclick=()=>{showPanel('list');$('ltitle').textContent='背包';$('sortSel').style.display='none';
- $('lbody').innerHTML=Object.entries(ITEMS).map(([k,it])=>`<div class="row"><div class="f"><b>${it.n}</b><div style="color:#9ab;font-size:12px">${it.d||'捕獲率 ×'+it.mul}</div></div><b>×${S.items[k]||0}</b></div>`).join('')
-  +`<div class="row"><div class="f"><b>作戰紀錄</b><div style="color:#9ab;font-size:12px">收容或遣返幹員取得，用來強化幹員</div></div><b>×${S.recs}</b></div>`;};
-function openOps(){detailOp=null;showPanel('list');$('ltitle').textContent=`幹員（${S.ops.length}）`;$('sortSel').style.display='';
+ $('pick').style.display='none';document.querySelectorAll('.hud,#pad').forEach(e=>e.style.display=id?'none':'');if(!id)hud();}
+function closePanel(){showPanel(null);catching=null;detailOp=null;curStation=null;}
+const listHead=(t,sort)=>{showPanel('list');$('ltitle').innerHTML=t;$('sortSel').style.display=sort?'':'none';};
+// 背包：分類顯示，加成道具可直接使用
+function openBag(){const n=Object.values(S.items).reduce((a,b)=>a+b,0);listHead(`<span class="en">DEPOT</span>倉庫（${n}）`);
+ const sec=(title,keys)=>{const has=keys.filter(k=>S.items[k]);return has.length?`<h4>${title}</h4>`+has.map(k=>{const it=ITEMS[k],on=it.kind==='boost'&&active(k);
+  return `<div class="row">${icon(k)}<div class="f"><b>${it.n}</b> ×${S.items[k]}<div class="ds">${it.d}</div></div>${it.kind==='boost'?`<button ${on?'disabled':''} onclick="useBoost('${k}')">${on?'使用中':'使用'}</button>`:''}</div>`}).join(''):''};
+ $('lbody').innerHTML=`<div class="cur"><span>${icon('GOLD')}龍門幣 <b>${S.lmd}</b></span><span>${icon('sprite_exp_card_t3')}作戰記錄 <b>${S.recs}</b></span></div>`
+  +sec('收容道具',DEVS)+sec('理智藥劑・赤金',FEEDS)+sec('加成道具',['base','inst','shd','try'])+sec('精英化材料',Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='chip'))
+  +(n?'':'<p class="ds">倉庫是空的，去補給站補給吧。</p>');}
+function useBoost(k){if(!S.items[k]||active(k))return;S.items[k]--;S.fx[k]=Date.now()+ITEMS[k].min*60000;
+ if(k==='base')toast('無人機起飛，30 分鐘內會吸引幹員到你附近');else toast(ITEMS[k].n+' 生效 30 分鐘');save();refreshWorld();openBag();}
+$('bagBtn').onclick=openBag;
+function openOps(){detailOp=null;listHead(`<span class="en">OPERATOR</span>幹員（${S.ops.length}）`,1);
  const k=$('sortSel').value;const arr=[...S.ops].sort((a,b)=>k==='cp'?cpOf(b)-cpOf(a):k==='r'?OPMAP[b.id].r-OPMAP[a.id].r||cpOf(b)-cpOf(a):b.t-a.t);
- $('lbody').innerHTML=arr.length?arr.map(m=>{const o=OPMAP[m.id];return `<div class="row" onclick="openDetail(${m.uid})"><div class="f"><span class="star">${'★'.repeat(o.r)}</span> <b>${o.n}</b><br><span class="cls">${o.c}</span>Lv${m.lv}</div><span class="cp">${cpOf(m)}</span></div>`}).join(''):'<p style="color:#9ab">還沒有收容任何幹員。走到附近的幹員旁邊點一下吧。</p>';}
+ $('lbody').innerHTML=arr.length?'<div class="grid">'+arr.map(m=>{const o=OPMAP[m.id];return `<div class="opc" onclick="openDetail(${m.uid})"><div class="cp">${cpOf(m)}</div><div class="on">${o.n}</div><span class="star">${'★'.repeat(o.r)}</span><div class="ds">${o.c}・Lv${m.lv}${m.e?`・精${m.e}`:''}</div></div>`}).join('')+'</div>':'<p class="ds">還沒有收容任何幹員。點地圖上的幹員開始收容吧。</p>';}
 $('opsBtn').onclick=openOps;$('sortSel').onchange=openOps;
 function openDetail(uid){const m=S.ops.find(x=>x.uid===uid);if(!m)return;detailOp=m;const o=OPMAP[m.id];showPanel('detail');
  $('dtitle').innerHTML=`<span class="star">${'★'.repeat(o.r)}</span> ${o.n}`;
- const cost=2+Math.floor(m.lv/5);
- $('dbody').innerHTML=`<div style="text-align:center">作戰值 <span class="cp" style="font-size:28px">${cpOf(m)}</span><br><span class="cls">${o.c}</span> Lv${m.lv}（上限 Lv${S.lv+5}）</div>
- <div class="row"><div class="f">潛質　攻擊 ${m.iv[0]}／防禦 ${m.iv[1]}／生命 ${m.iv[2]}（滿值 15）<br>評價：${['普通','不錯','優秀','完美'][Math.min(3,Math.floor((m.iv[0]+m.iv[1]+m.iv[2])/12))]}</div></div>
- <div class="row"><div class="f">強化：消耗作戰紀錄 ${cost}（持有 ${S.recs}）</div><button ${S.recs<cost||m.lv>=S.lv+5?'disabled':''} onclick="powerUp(${uid})">強化</button></div>
- <div class="row"><div class="f">遣返：回到羅德島，取得作戰紀錄 ${o.r-1}</div><button class="alt" onclick="release(${uid})">遣返</button></div>`;}
-function powerUp(uid){const m=S.ops.find(x=>x.uid===uid);const c=2+Math.floor(m.lv/5);if(S.recs<c||m.lv>=S.lv+5)return;S.recs-=c;m.lv++;save();openDetail(uid);play('d:'+uid,['Skill','Attack'],false,'Idle');}
-function release(uid){const m=S.ops.find(x=>x.uid===uid);if(!confirm(`確定遣返 ${OPMAP[m.id].n}（作戰值 ${cpOf(m)}）？`))return;S.recs+=OPMAP[m.id].r-1;S.ops=S.ops.filter(x=>x!==m);save();openOps();}
-$('dexBtn').onclick=()=>{showPanel('list');const c=Object.keys(S.caught).length;$('ltitle').textContent=`圖鑑（收容 ${c}／${OPS.length}）`;$('sortSel').style.display='none';
- $('lbody').innerHTML='<div class="grid">'+OPS.map(o=>S.caught[o.id]?`<div class="dex"><span class="star">${'★'.repeat(o.r)}</span><br>${o.n}<br>×${S.caught[o.id]}</div>`:S.seen[o.id]?`<div class="dex" style="color:#889">${o.n}<br>（已發現）</div>`:`<div class="dex no">？？？</div>`).join('')+'</div>';};
-$('nearBtn').onclick=()=>{showPanel('list');$('ltitle').textContent='附近';$('sortSel').style.display='none';
- $('lbody').innerHTML=`<p style="color:#9ab">偵測範圍 ${radiusOf(S.lv)} 公尺內（點地圖上的幹員收容）：</p>`+visible.map(s=>`<div class="row"><div class="f"><span class="star">${'★'.repeat(s.op.r)}</span> ${s.op.n} <span class="cls">${s.op.c}</span></div>${Math.round(dist(S.pos,[s.lat,s.lng]))}m</div>`).join('')
- +`<p style="color:#9ab">範圍外還有約 ${nearbyCnt} 位幹員的訊號。等級越高，偵測範圍越大。</p>`;};
-
+ const u=upCost(m),cap=lvCap(m),ec=eliteCost(m),ivs=m.iv[0]+m.iv[1]+m.iv[2];
+ const canUp=S.recs>=u.recs&&S.lmd>=u.lmd&&m.lv<cap;
+ let eh='';if(ec){const ok=m.lv>=ec.need&&S.lmd>=ec.lmd&&S.recs>=ec.recs&&(S.items[ec.chip]||0)>=ec.cn;
+  eh=`<div class="row"><img class="ic" src="assets/icon/e${(m.e||0)+1}.png"><div class="f"><b>精英化 ${(m.e||0)+1}</b>（作戰值提升約 20%、等級上限 +5）<div class="ds">需要 Lv${ec.need}（目前 Lv${m.lv}）<br>${icon(ec.chip)}${ITEMS[ec.chip].n} ${S.items[ec.chip]||0}/${ec.cn}　${icon('GOLD')}${S.lmd}/${ec.lmd}　${icon('sprite_exp_card_t3')}${S.recs}/${ec.recs}</div></div><button ${ok?'':'disabled'} onclick="promote(${uid})">精英化</button></div>`;}
+ else if(o.r<=2)eh='<div class="row"><div class="f ds">1～2 星幹員無法精英化。</div></div>';
+ $('dbody').innerHTML=`<div class="dhead"><img src="assets/icon/e${m.e||0}.png"><div><span class="ds">作戰值</span><span class="cp big">${cpOf(m)}</span></div><div><span class="cls">${o.c}</span><br>Lv ${m.lv} / ${cap}</div></div>
+ <div class="row"><div class="f"><b>潛質</b>　評價：${['普通','不錯','優秀','完美'][Math.min(3,Math.floor(ivs/12))]}（${Math.round(ivs/45*100)}%）
+  ${['攻擊','防禦','生命'].map((n,i)=>`<div class="iv"><span>${n}</span><i style="width:${m.iv[i]/15*100}%"></i><em>${m.iv[i]}</em></div>`).join('')}</div></div>
+ <div class="row"><div class="f"><b>強化</b>　Lv${m.lv} → ${m.lv+1}<div class="ds">${icon('sprite_exp_card_t3')}作戰記錄 ${S.recs}/${u.recs}　${icon('GOLD')}龍門幣 ${S.lmd}/${u.lmd}${m.lv>=cap?'<br>已達等級上限（提升博士等級或精英化）':''}</div></div><button ${canUp?'':'disabled'} onclick="powerUp(${uid})">強化</button></div>
+ ${eh}
+ <div class="row"><div class="f"><b>遣返</b><div class="ds">讓幹員回到羅德島，取得作戰記錄 ${o.r>=5?2:1}</div></div><button class="alt" onclick="release(${uid})">遣返</button></div>`;}
+function powerUp(uid){const m=S.ops.find(x=>x.uid===uid),u=upCost(m);if(S.recs<u.recs||S.lmd<u.lmd||m.lv>=lvCap(m))return;S.recs-=u.recs;S.lmd-=u.lmd;m.lv++;save();openDetail(uid);play('d:'+uid,['Skill','Attack'],false,'Idle');}
+function promote(uid){const m=S.ops.find(x=>x.uid===uid),ec=eliteCost(m);if(!ec||m.lv<ec.need||S.lmd<ec.lmd||S.recs<ec.recs||(S.items[ec.chip]||0)<ec.cn)return;
+ S.lmd-=ec.lmd;S.recs-=ec.recs;S.items[ec.chip]-=ec.cn;m.e=(m.e||0)+1;toast(`${OPMAP[m.id].n} 精英化 ${m.e} 完成`);save();openDetail(uid);play('d:'+uid,['Skill','Attack'],false,'Idle');}
+function release(uid){const m=S.ops.find(x=>x.uid===uid);if(!confirm(`確定遣返 ${OPMAP[m.id].n}（作戰值 ${cpOf(m)}）？`))return;S.recs+=OPMAP[m.id].r>=5?2:1;S.ops=S.ops.filter(x=>x!==m);save();openOps();}
+$('dexBtn').onclick=()=>{const c=Object.keys(S.caught).length;listHead(`<span class="en">ARCHIVE</span>圖鑑（${c}／${OPS.length}）`);
+ $('lbody').innerHTML='<div class="grid">'+OPS.map(o=>S.caught[o.id]?`<div class="dex"><span class="star">${'★'.repeat(o.r)}</span><br>${o.n}<br><span class="ds">×${S.caught[o.id]}</span></div>`:S.seen[o.id]?`<div class="dex seen">${o.n}<br><span class="ds">已發現</span></div>`:`<div class="dex no">？？？</div>`).join('')+'</div>';};
+$('nearBtn').onclick=()=>{listHead('<span class="en">NEARBY</span>附近訊號');
+ $('lbody').innerHTML=`<p class="ds">偵測範圍 ${radiusOf(S.lv)} 公尺內，點地圖上的幹員即可收容：</p>`+([...visible].sort((a,b)=>dist(S.pos,[a.lat,a.lng])-dist(S.pos,[b.lat,b.lng])).map(s=>`<div class="row"><div class="f"><span class="star">${'★'.repeat(s.op.r)}</span> ${s.op.n} <span class="cls">${s.op.c}</span>${s.key.startsWith('inc')?' <span class="tag">無人機</span>':s.key.startsWith('lure')?' <span class="tag">演習</span>':''}</div>${Math.round(dist(S.pos,[s.lat,s.lng]))}m</div>`).join('')||'<p class="ds">範圍內沒有幹員。</p>')
+ +`<p class="ds">範圍外還有約 ${nearbyCnt} 位幹員的訊號。博士等級越高，偵測範圍越大。</p>`;};
 // ================= 其他 =================
 function $(id){return document.getElementById(id)}
 let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',2600);}
