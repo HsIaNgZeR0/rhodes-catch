@@ -232,7 +232,30 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 .pst{font-size:9px;color:var(--ak-y);letter-spacing:-1px}.pst em{font-style:normal;color:var(--ak-c);margin-left:4px;letter-spacing:0}
 .opc.r6{box-shadow:inset 0 -2px 0 #ff7a1a}.opc.r5{box-shadow:inset 0 -2px 0 #ffd400}.opc.r4{box-shadow:inset 0 -2px 0 #c58bff}
 #pad{display:none!important}
-</style>
+/* ===== 轉場 ===== */
+.panel{animation:pin .24s cubic-bezier(.2,.8,.2,1)}
+.panel.pout{animation:pout .19s ease-in forwards;z-index:899;pointer-events:none}
+@keyframes pin{from{opacity:0;transform:translateY(16px)}}
+@keyframes pout{to{opacity:0;transform:translateY(-6px)}}
+#menu{animation:menuin .22s ease-out}#menu .opts button{animation:pop .3s cubic-bezier(.3,1.5,.5,1) backwards}
+#menu .opts button:nth-child(2){animation-delay:.02s}#menu .opts button:nth-child(3){animation-delay:.04s}#menu .opts button:nth-child(4){animation-delay:.06s}
+#menu .opts button:nth-child(5){animation-delay:.08s}#menu .opts button:nth-child(6){animation-delay:.1s}#menu .opts button:nth-child(7){animation-delay:.12s}#menu .opts button:nth-child(8){animation-delay:.14s}
+@keyframes menuin{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+#catch{animation:cin .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes cin{0%{opacity:0;transform:scale(1.15)}40%{opacity:1}100%{transform:none}}
+#catch .stage::after{animation:platin .5s .1s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes platin{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+#cinfo{animation:infoin .35s .12s ease-out backwards}@keyframes infoin{from{opacity:0;transform:translate(-50%,-10px)}}
+#lvup .lvbox,#daily .dlbox{animation:boxin .32s cubic-bezier(.3,1.4,.5,1)}@keyframes boxin{from{opacity:0;transform:scale(.85)}}
+#lvup,#daily{animation:menuin .2s}
+#station #stDisc{animation:discin .45s cubic-bezier(.3,1.4,.5,1)}@keyframes discin{from{opacity:0;transform:scale(.5) rotate(-60deg)}}
+#pick{animation:menuin .18s}#pick .pbox{animation:sheet .26s cubic-bezier(.2,.8,.2,1)}@keyframes sheet{from{transform:translateY(100%)}}
+#msg{animation:toastin .22s ease-out}@keyframes toastin{from{opacity:0;transform:translate(-50%,-8px)}}
+.hud{animation:menuin .3s ease-out}
+#fx.fin{animation:menuin .3s ease-out}
+#tip{animation:menuin .12s}
+.grid>.opc{animation:pin .28s ease-out backwards}.grid>.opc:nth-child(-n+12){animation-delay:calc(var(--i,0)*1ms)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}</style>
 </head>
 <body>
 <div id="app">
@@ -675,7 +698,13 @@ function throwBall(dx=0){if(busy||!catching)return;if(!S.items[curDev]){toast(`�
 $('runBtn').onclick=()=>closePanel();
 // ================= 面板 =================
 let curPanel=null,detailOp=null;
-function showPanel(id){if(id)$('msg').style.display='none';document.querySelectorAll('.panel').forEach(p=>p.style.display='none');curPanel=id;if(id)$(id).style.display='flex';
+// 畫面切換：新畫面淡入上滑，舊畫面淡出後才隱藏；只動 opacity／transform，手機也順
+function showPanel(id){if(id)$('msg').style.display='none';
+ const prev=curPanel&&curPanel!==id?$(curPanel):null;
+ document.querySelectorAll('.panel').forEach(p=>{if(p!==prev&&p.id!==id)p.style.display='none'});
+ if(prev){prev.classList.add('pout');clearTimeout(prev._t);prev._t=setTimeout(()=>{prev.style.display='none';prev.classList.remove('pout')},190)}
+ if(curPanel!==id){fx.classList.remove('fin');void fx.offsetWidth;fx.classList.add('fin')}
+ curPanel=id;if(id){const el=$(id);clearTimeout(el._t);el.classList.remove('pout');el.style.display='flex'}
  $('pick').style.display='none';document.querySelectorAll('.hud,#pad').forEach(e=>e.style.display=id?'none':'');if(!id)hud();}
 function closePanel(){showPanel(null);catching=null;detailOp=null;curStation=null;}
 const listHead=(t,sort)=>{showPanel('list');$('ltitle').innerHTML=t;$('sortSel').style.display=sort?'':'none';};
