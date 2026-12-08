@@ -203,19 +203,19 @@ const CLASSMUL={'先鋒':[1,1,.9],'近衛':[1.15,.95,1],'重裝':[.8,1.3,1.2],'�
 // 道具：名稱與圖示皆為方舟本家物品（item_table.json iconId）；kind 決定用途
 const CLS_CODE={'先鋒':'PIO','近衛':'GRD','重裝':'TNK','狙擊':'SNP','術師':'CST','醫療':'MED','輔助':'SUP','特種':'SPC'};
 const ITEMS={
- rec:    {n:'招聘許可',    ic:'TKT_RECRUIT',     kind:'dev',mul:1,   d:'基本的收容道具。'},
- gacha:  {n:'尋訪憑證',    ic:'TKT_GACHA',       kind:'dev',mul:1.5, d:'收容成功率 ×1.5。Lv8 起可從補給站取得。'},
- gacha10:{n:'十連尋訪憑證',ic:'TKT_GACHA_10',    kind:'dev',mul:2,   d:'收容成功率 ×2。Lv16 起可從補給站取得。'},
- classic:{n:'中堅尋訪憑證',ic:'classic_gacha',   kind:'dev',mul:99,  d:'必定收容成功。只能從升級獎勵取得。'},
- ap10:   {n:'應急理智小樣',ic:'ap_supply_lt_10', kind:'feed',d:'讓幹員比較願意跟你走：下一次收容成功率 ×1.5。'},
- ap60:   {n:'應急理智合劑',ic:'ap_supply_lt_60', kind:'feed',d:'讓幹員冷靜：判定圈縮放變慢，逃跑機率減半。'},
- ap100:  {n:'應急理智頂液',ic:'ap_supply_lt_100',kind:'feed',d:'下一次收容成功率 ×2.5。'},
- gold3:  {n:'赤金',        ic:'MTL_GOLD3',       kind:'feed',d:'收容成功時，龍門幣與作戰記錄加倍。'},
- ap120:  {n:'應急理智濃縮液',ic:'ap_supply_lt_120',kind:'feed',d:'收容成功率 ×1.8，成功時作戰記錄 ×2.5。只能從升級獎勵取得。'},
- base:   {n:'無人機',      ic:'AP_BASE',         kind:'boost',d:'放出無人機巡邏 30 分鐘，每分鐘在你附近吸引一位幹員。',min:30},
- try:    {n:'演習券',      ic:'TKT_TRY',         kind:'lure',d:'在補給站舉辦演習 30 分鐘，每 2 分鐘吸引一位幹員到補給站附近（所有人可見）。',min:30},
- inst:   {n:'加急許可',    ic:'TKT_INST_FIN',    kind:'boost',d:'30 分鐘內獲得的經驗加倍。',min:30},
- shd:    {n:'合成玉',      ic:'DIAMOND_SHD',     kind:'boost',d:'30 分鐘內收容獲得的龍門幣 ×1.5。',min:30},
+ rec:    {n:'捕獵籠',      ic:'trap_452_xbcage', kind:'dev',mul:1,   d:'生息演算的狩獵設施。最基本的收容道具。'},
+ gacha:  {n:'縛網發射台Ⅰ',ic:'trap_423_bondtw', kind:'dev',mul:1.5, d:'射出束縛網困住目標，收容成功率 ×1.5。Lv8 起可從補給站取得。'},
+ gacha10:{n:'追獵發射台',  ic:'trap_493_xbabal', kind:'dev',mul:2,   d:'能捕獲更多種類目標的捕獵網，收容成功率 ×2。Lv16 起可從補給站取得。'},
+ classic:{n:'高級捕獵籠',  ic:'trap_452_xbcage', kind:'dev',mul:99,  d:'不論狀態都能捕獲目標，必定收容成功。只能從升級獎勵取得。'},
+ ap10:   {n:'青菜蘿蔔罐頭',ic:'ap_supply_lt_100_2022_1',kind:'feed',d:'一份幹員家鄉的菜餚。下一次收容成功率 ×1.5。'},
+ ap60:   {n:'荒地秘匣：安眠迷香',ic:'trap_418_smokebomb',kind:'feed',d:'讓周圍目標昏昏欲睡：判定圈縮放變慢，逃跑機率減半。'},
+ ap100:  {n:'喀蘭炭烤肉排佐松露醬',ic:'ap_supply_lt_100_2022_3',kind:'feed',d:'一份幹員家鄉的菜餚。下一次收容成功率 ×2.5。'},
+ gold3:  {n:'尋寶儀',      ic:'trap_453_xbbee',  kind:'feed',d:'偵察周圍的寶物。收容成功時，龍門幣與作戰記錄加倍。'},
+ ap120:  {n:'可食用立方體',ic:'ap_supply_lt_100_2022_4',kind:'feed',d:'一份科學的結晶。收容成功率 ×1.8，成功時作戰記錄 ×2.5。只能從升級獎勵取得。'},
+ base:   {n:'草香粉',      ic:'trap_495_xbasmi', kind:'boost',d:'香氣飄散 30 分鐘，每分鐘吸引一位幹員到你附近。',min:30},
+ try:    {n:'量大管飽甜品拼盤',ic:'ap_supply_lt_120_2025_2',kind:'lure',d:'能天使的甜點傑作。擺在補給站 30 分鐘，每 2 分鐘吸引一位幹員過來。',min:30},
+ inst:   {n:'激勵劑',      ic:'trap_454_xbember',kind:'boost',d:'30 分鐘內獲得的經驗加倍。',min:30},
+ shd:    {n:'冶鑄台Ⅰ',    ic:'trap_431_xbgldn', kind:'boost',d:'合成粗製赤金換成龍門幣：30 分鐘內收容獲得的龍門幣 ×1.5。',min:30},
 };
 for(const [c,k] of Object.entries(CLS_CODE)){ITEMS['chip1'+k]={n:c+'芯片',ic:`MTL_ASC_${k}1`,kind:'chip',d:`${c}幹員精英化階段 1 所需。`};
  ITEMS['chip2'+k]={n:c+'芯片組',ic:`MTL_ASC_${k}2`,kind:'chip',d:`4、5 星${c}幹員精英化階段 2 所需。`};
@@ -373,7 +373,7 @@ function openStation(st){curStation=st;showPanel('station');renderStation();}
 function renderStation(){const st=curStation;if(!st)return;const d=Math.round(dist(S.pos,[st.lat,st.lng])),cd=S.stations[st.key]||0,lu=S.lures[st.key]||0,now=Date.now();
  $('stName').textContent=st.name;$('stDist').textContent=d>SPIN_RANGE?`距離 ${d} 公尺・需走到 ${SPIN_RANGE} 公尺內`:cd>now?`補給冷卻中・${Math.ceil((cd-now)/60000)} 分鐘`:'左右滑動或點擊菱形進行補給';
  $('stDisc').className=(cd>now?'cd':'')+(lu>now?' lure':'');
- $('stLure').innerHTML=lu>now?`${icon('try')}演習進行中・剩 ${Math.ceil((lu-now)/60000)} 分鐘`:`${icon('try')}舉辦演習（持有 ${S.items.try||0}）`;
+ $('stLure').innerHTML=lu>now?`${icon('try')}甜品擺放中・剩 ${Math.ceil((lu-now)/60000)} 分鐘`:`${icon('try')}擺上甜品拼盤（持有 ${S.items.try||0}）`;
  $('stLure').disabled=lu>now||!S.items.try;$('stGot').innerHTML='';}
 function doSpin(){const st=curStation;if(!st)return;const d=dist(S.pos,[st.lat,st.lng]);
  if(d>SPIN_RANGE){toast(`距離 ${Math.round(d)} 公尺，需在 ${SPIN_RANGE} 公尺內`);return}
@@ -392,8 +392,8 @@ function doSpin(){const st=curStation;if(!st)return;const d=dist(S.pos,[st.lat,s
  const disc=$('stDisc');disc.classList.add('spin');setTimeout(()=>disc.classList.remove('spin'),700);
  renderStation();$('stGot').innerHTML=Object.entries(got).map(([k,v])=>`<div class="got">${icon(k)}<span>${ITEMS[k].n}</span><b>×${v}</b></div>`).join('')+`<div class="got"><span class="xpi">EXP</span><span>經驗</span><b>+${active('inst')?100:50}</b></div>`;
  refreshWorld();save();}
-function setLure(){const st=curStation;if(!st||!S.items.try)return;if(dist(S.pos,[st.lat,st.lng])>SPIN_RANGE){toast(`需在 ${SPIN_RANGE} 公尺內才能舉辦演習`);return}
- S.items.try--;S.lures[st.key]=Date.now()+ITEMS.try.min*60000;toast('演習開始，30 分鐘內會吸引幹員過來');renderStation();refreshWorld();save();}
+function setLure(){const st=curStation;if(!st||!S.items.try)return;if(dist(S.pos,[st.lat,st.lng])>SPIN_RANGE){toast(`需在 ${SPIN_RANGE} 公尺內才能擺放`);return}
+ S.items.try--;S.lures[st.key]=Date.now()+ITEMS.try.min*60000;toast('甜品拼盤擺好了，30 分鐘內會吸引幹員過來');renderStation();refreshWorld();save();}
 (()=>{let sx=null;const d=$('stDisc');d.addEventListener('pointerdown',e=>{sx=e.clientX});
  d.addEventListener('pointerup',e=>{if(sx===null)return;sx=null;doSpin();});})();
 $('stLure').onclick=setLure;
@@ -469,7 +469,7 @@ function startCatch(s){if(dist(S.pos,[s.lat,s.lng])>radiusOf(S.lv)){toast('超�
  const o=s.op;$('cinfo').innerHTML=`<div class="cpv">作戰值 <b>${cpOf({id:o.id,iv:s.iv,lv:s.lv})}</b></div><div class="cn">${o.n}</div><span class="star">${'★'.repeat(o.r)}</span> <span class="cls">${o.c}</span>`;
  if(!S.items[curDev])curDev=DEVS.find(k=>S.items[k])||'rec';resetBall();devLabel();}
 function devLabel(){$('ball').innerHTML=icon(curDev);$('devBtn').innerHTML=`${icon(curDev)}<span>×${S.items[curDev]||0}</span>`;
- $('cookieBtn').innerHTML=feed?`${icon(feed)}<span>使用中</span>`:`${icon('ap10')}<span>理智</span>`;$('cookieBtn').classList.toggle('on',!!feed);}
+ $('cookieBtn').innerHTML=feed?`${icon(feed)}<span>使用中</span>`:`${icon('ap10')}<span>誘捕</span>`;$('cookieBtn').classList.toggle('on',!!feed);}
 // 道具選單（收容裝置／理智藥劑）
 function openPick(list,title,onPick){const box=$('pick');box.style.display='flex';$('pickTitle').textContent=title;
  $('pickList').innerHTML=list.map(k=>`<button class="pk" data-k="${k}" ${S.items[k]?'':'disabled'}>${icon(k)}<b>${ITEMS[k].n}</b><small>${ITEMS[k].d}</small><em>×${S.items[k]||0}</em></button>`).join('');
@@ -520,10 +520,10 @@ function openBag(){const n=Object.values(S.items).reduce((a,b)=>a+b,0);listHead(
  const sec=(title,keys)=>{const has=keys.filter(k=>S.items[k]);return has.length?`<h4>${title}</h4>`+has.map(k=>{const it=ITEMS[k],on=it.kind==='boost'&&active(k);
   return `<div class="row">${icon(k)}<div class="f"><b>${it.n}</b> ×${S.items[k]}<div class="ds">${it.d}</div></div>${it.kind==='boost'?`<button ${on?'disabled':''} onclick="useBoost('${k}')">${on?'使用中':'使用'}</button>`:''}</div>`}).join(''):''};
  $('lbody').innerHTML=`<div class="cur"><span>${icon('GOLD')}龍門幣 <b>${S.lmd}</b></span><span>${icon('sprite_exp_card_t3')}作戰記錄 <b>${S.recs}</b></span></div>`
-  +sec('收容道具',DEVS)+sec('理智藥劑・赤金',FEEDS)+sec('加成道具',['base','inst','shd','try'])+sec('精英化材料',Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='chip'))
+  +sec('收容道具',DEVS)+sec('誘捕道具',FEEDS)+sec('加成道具',['base','inst','shd','try'])+sec('精英化材料',Object.keys(ITEMS).filter(k=>ITEMS[k].kind==='chip'))
   +(n?'':'<p class="ds">倉庫是空的，去補給站補給吧。</p>');}
 function useBoost(k){if(!S.items[k]||active(k))return;S.items[k]--;S.fx[k]=Date.now()+ITEMS[k].min*60000;
- if(k==='base')toast('無人機起飛，30 分鐘內會吸引幹員到你附近');else toast(ITEMS[k].n+' 生效 30 分鐘');save();refreshWorld();openBag();}
+ if(k==='base')toast('草香粉灑下了，30 分鐘內會吸引幹員到你附近');else toast(ITEMS[k].n+' 生效 30 分鐘');save();refreshWorld();openBag();}
 $('bagBtn').onclick=openBag;
 function openOps(){detailOp=null;listHead(`<span class="en">OPERATOR</span>幹員（${S.ops.length}）`,1);
  const k=$('sortSel').value;const arr=[...S.ops].sort((a,b)=>k==='cp'?cpOf(b)-cpOf(a):k==='r'?OPMAP[b.id].r-OPMAP[a.id].r||cpOf(b)-cpOf(a):b.t-a.t);
@@ -549,7 +549,7 @@ function release(uid){const m=S.ops.find(x=>x.uid===uid);if(!confirm(`確定遣�
 $('dexBtn').onclick=()=>{const c=Object.keys(S.caught).length;listHead(`<span class="en">ARCHIVE</span>圖鑑（${c}／${OPS.length}）`);
  $('lbody').innerHTML='<div class="grid">'+OPS.map(o=>S.caught[o.id]?`<div class="dex"><span class="star">${'★'.repeat(o.r)}</span><br>${o.n}<br><span class="ds">×${S.caught[o.id]}</span></div>`:S.seen[o.id]?`<div class="dex seen">${o.n}<br><span class="ds">已發現</span></div>`:`<div class="dex no">？？？</div>`).join('')+'</div>';};
 $('nearBtn').onclick=()=>{listHead('<span class="en">NEARBY</span>附近訊號');
- $('lbody').innerHTML=`<p class="ds">偵測範圍 ${radiusOf(S.lv)} 公尺內，點地圖上的幹員即可收容：</p>`+([...visible].sort((a,b)=>dist(S.pos,[a.lat,a.lng])-dist(S.pos,[b.lat,b.lng])).map(s=>`<div class="row"><div class="f"><span class="star">${'★'.repeat(s.op.r)}</span> ${s.op.n} <span class="cls">${s.op.c}</span>${s.key.startsWith('inc')?' <span class="tag">無人機</span>':s.key.startsWith('lure')?' <span class="tag">演習</span>':''}</div>${Math.round(dist(S.pos,[s.lat,s.lng]))}m</div>`).join('')||'<p class="ds">範圍內沒有幹員。</p>')
+ $('lbody').innerHTML=`<p class="ds">偵測範圍 ${radiusOf(S.lv)} 公尺內，點地圖上的幹員即可收容：</p>`+([...visible].sort((a,b)=>dist(S.pos,[a.lat,a.lng])-dist(S.pos,[b.lat,b.lng])).map(s=>`<div class="row"><div class="f"><span class="star">${'★'.repeat(s.op.r)}</span> ${s.op.n} <span class="cls">${s.op.c}</span>${s.key.startsWith('inc')?' <span class="tag">草香</span>':s.key.startsWith('lure')?' <span class="tag">甜品</span>':''}</div>${Math.round(dist(S.pos,[s.lat,s.lng]))}m</div>`).join('')||'<p class="ds">範圍內沒有幹員。</p>')
  +`<p class="ds">範圍外還有約 ${nearbyCnt} 位幹員的訊號。博士等級越高，偵測範圍越大。</p>`;};
 // ================= 其他 =================
 function $(id){return document.getElementById(id)}
