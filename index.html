@@ -213,15 +213,17 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 /* ===== 每日簽到 ===== */
 #daily{background:#000c;justify-content:center}
 .dlbox{margin:auto;width:90%;background:var(--ak-k);border-top:3px solid var(--ak-y);clip-path:var(--cut);padding:18px 14px}
-.dlbox h3{margin:2px 0 4px;font-size:20px}.dlgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
-.dl{background:#22262b;text-align:center;padding:6px 2px;font-size:11px;position:relative;border-bottom:2px solid #444}
-.dl .dd{color:#aab;margin-bottom:4px}.dl .di{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}.dl .di span{display:flex;flex-direction:column;align-items:center}.dl .ic{width:30px;height:30px}.dl em{font-style:normal;font-size:11px;margin-top:2px}.dl.done{opacity:.45}.dl.done::after{content:'✓';position:absolute;right:4px;top:2px;color:var(--ak-c);font-weight:700}
-.dl.today{border-bottom-color:var(--ak-y);background:#3a3000}.dl.d7{grid-column:span 2}
+.dlbox h3{margin:2px 0 4px;font-size:20px}.dlgrid{display:flex;flex-direction:column;gap:4px;margin:10px 0;max-height:52vh;overflow:auto}
+.dl{background:#22262b;display:flex;align-items:center;gap:8px;padding:5px 28px 5px 8px;font-size:12px;position:relative;border-left:3px solid #444;min-height:40px;box-sizing:border-box}
+.dl .dd{color:#aab;flex:0 0 46px;white-space:nowrap}.dl .di{display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0}.dl .di span{display:flex;align-items:center;gap:3px;white-space:nowrap}.dl .ic{width:28px;height:28px}.dl em{font-style:normal;font-size:12px}.dl.done{opacity:.45}.dl.done::after{content:'✓';position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--ak-c);font-weight:700}
+.dl.today{border-left-color:var(--ak-y);background:#3a3000}.dl.d7{border-left-color:#ff7a1a}
 #dlOk{width:100%;background:var(--ak-y);color:#111;font-weight:700}
 #menu .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;width:340px}
 #devBtn,#cookieBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #stDisc i{width:auto!important;height:auto!important}
 #stDisc,#stDisc.cd,#stDisc.lure{background:none!important;border:none!important;box-shadow:none!important}
+.fbar{margin-bottom:10px}.frow{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:5px}.fc{padding:5px 0;text-align:center;font-size:12px;background:#22262b;color:#cfd3d8;border:1px solid #fff2;clip-path:none}.fc.on{background:var(--ak-y);color:#111;border-color:var(--ak-y)}.fc.clr{background:none;color:var(--ak-c);border-color:var(--ak-c)}
+.panel .row>button:not(.alt),.panel .got>button{background:var(--ak-y);color:#111;font-weight:700;border:none;clip-path:var(--cut)}.panel .row>button:disabled,.panel .got>button:disabled{background:#3a3f46;color:#888}
 </style>
 </head>
 <body>
@@ -243,7 +245,7 @@ img.ic{-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 <div id="catch" class="panel"><div class="stage" id="cstage"><div id="target"></div><div id="ring"></div>
  <div id="cinfo"></div><button id="runBtn">✕</button><div id="hint">按住收容裝置往上滑丟出</div>
  <button id="cookieBtn"></button><div id="ball"></div><button id="devBtn"></button></div></div>
-<div id="list" class="panel"><header><b id="ltitle"></b><select id="sortSel" style="display:none"><option value="cp">依作戰值</option><option value="r">依星級</option><option value="t">依時間</option></select><button class="alt" onclick="closePanel()">關閉</button></header><div class="body" id="lbody"></div></div>
+<div id="list" class="panel"><header><b id="ltitle"></b><select id="sortSel" style="display:none"><option value="cp-desc">戰力 高→低</option><option value="cp-asc">戰力 低→高</option><option value="r-desc">稀有度 高→低</option><option value="r-asc">稀有度 低→高</option><option value="t-desc">獲得時間 新→舊</option><option value="t-asc">獲得時間 舊→新</option></select><button class="alt" onclick="closePanel()">關閉</button></header><div class="body" id="lbody"></div></div>
 <div id="detail" class="panel"><header><b id="dtitle"></b><button class="alt" onclick="openOps()">返回</button></header><div id="detailSpine"></div><div class="body" id="dbody"></div></div>
 <div id="station" class="panel"><header><b><span class="en">SUPPLY POINT</span><span id="stName"></span></b><button class="alt" onclick="closePanel()">✕</button></header>
  <div class="stbody"><div id="stDisc"><i></i></div><p id="stDist" class="ds"></p><div id="stGot"></div><button id="stLure"></button></div></div>
@@ -393,11 +395,13 @@ function refreshWorld(){
  const cs=Math.ceil(rad*2/111000/SPAWN_CELL)+1,cx0=Math.floor(pos[1]/SPAWN_CELL),cy0=Math.floor(pos[0]/SPAWN_CELL);
  for(let dx=-cs;dx<=cs;dx++)for(let dy=-cs;dy<=cs;dy++)for(const s of spawnsIn(cx0+dx,cy0+dy,slot)){
   if(S.gone[s.key])continue;const d=dist(pos,[s.lat,s.lng]);
-  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;}
+  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;
+}
   else if(d<=rad*2)nearbyCnt++;}
  // 無人機（誘餌）與演習券（補給站誘餌）吸引來的幹員
  for(const s of extraSpawns()){if(S.gone[s.key])continue;const d=dist(pos,[s.lat,s.lng]);
-  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;}}
+  if(d<=rad){visible.push(s);S.seen[s.op.id]=1;
+}}
  const ss=3,sx=Math.floor(pos[1]/STATION_CELL),sy=Math.floor(pos[0]/STATION_CELL);
  for(let dx=-ss;dx<=ss;dx++)for(let dy=-ss;dy<=ss;dy++)for(const st of stationsIn(sx+dx,sy+dy)){
   if(dist(pos,[st.lat,st.lng])>600)continue;
@@ -425,7 +429,7 @@ function walkStep(dt){if(!walkTarget||S.gps)return;const d=dist(S.pos,walkTarget
 map.on('load',refreshWorld);
 // GPS
 let watchId=null,lastFix=null;
-function setGps(on){S.gps=on;$('gpsTxt').textContent=on?'定位：GPS':'定位：模擬';$('pad').style.visibility=on?'hidden':'';
+function setGps(on){S.gps=on;$('gpsTxt').textContent=on?'GPS':'模擬走路';$('pad').style.visibility=on?'hidden':'';
  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
  if(!on){toast('模擬走路：點地圖或用方向鍵移動');return}
  if(!navigator.geolocation){toast('這個瀏覽器不能定位');setGps(false);return}
@@ -640,9 +644,17 @@ function openBag(){const n=Object.values(S.items).reduce((a,b)=>a+b,0);listHead(
 function useBoost(k){if(!S.items[k]||active(k))return;S.items[k]--;S.fx[k]=Date.now()+ITEMS[k].min*60000;
  if(k==='base')toast('草香粉灑下了，30 分鐘內會吸引幹員到你附近');else toast(ITEMS[k].n+' 生效 30 分鐘');save();refreshWorld();openBag();}
 $('bagBtn').onclick=openBag;
-function openOps(){detailOp=null;listHead(`<span class="en">OPERATOR</span>幹員（${S.ops.length}）`,1);
- const k=$('sortSel').value;const arr=[...S.ops].sort((a,b)=>k==='cp'?cpOf(b)-cpOf(a):k==='r'?OPMAP[b.id].r-OPMAP[a.id].r||cpOf(b)-cpOf(a):b.t-a.t);
- $('lbody').innerHTML=arr.length?'<div class="grid">'+arr.map(m=>{const o=OPMAP[m.id];return `<div class="opc" onclick="openDetail(${m.uid})"><div class="cp">${cpOf(m)}</div><div class="on">${o.n}</div><span class="star">${'★'.repeat(o.r)}</span><div class="ds">${o.c}・Lv${m.lv}${m.e?`・精${m.e}`:''}</div></div>`}).join('')+'</div>':'<p class="ds">還沒有收容任何幹員。點地圖上的幹員開始收容吧。</p>';}
+const opsF={c:new Set(),r:new Set()};
+function toggleF(kind,v){const s=opsF[kind];s.has(v)?s.delete(v):s.add(v);openOps();}
+function openOps(){detailOp=null;
+ const all=S.ops,list=all.filter(m=>{const o=OPMAP[m.id];return(!opsF.c.size||opsF.c.has(o.c))&&(!opsF.r.size||opsF.r.has(o.r))});
+ listHead(`<span class="en">OPERATOR</span>幹員（${list.length}${list.length!==all.length?'／'+all.length:''}）`,1);
+ const [k,dir]=$('sortSel').value.split('-'),sg=dir==='asc'?1:-1;
+ const val=m=>k==='cp'?cpOf(m):k==='r'?OPMAP[m.id].r*1e6+cpOf(m):m.t;
+ const arr=[...list].sort((a,b)=>(val(a)-val(b))*sg);
+ const fbar=`<div class="fbar"><div class="frow">${Object.keys(CLS_CODE).map(c=>`<button class="fc${opsF.c.has(c)?' on':''}" onclick="toggleF('c','${c}')">${c}</button>`).join('')}</div>
+  <div class="frow">${[6,5,4,3,2,1].map(r=>`<button class="fc${opsF.r.has(r)?' on':''}" onclick="toggleF('r',${r})">${r}★</button>`).join('')}${opsF.c.size||opsF.r.size?'<button class="fc clr" onclick="opsF.c.clear();opsF.r.clear();openOps()">清除</button>':''}</div></div>`;
+ $('lbody').innerHTML=fbar+(arr.length?'<div class="grid">'+arr.map(m=>{const o=OPMAP[m.id];return `<div class="opc" onclick="openDetail(${m.uid})"><div class="cp">${cpOf(m)}</div><div class="on">${o.n}</div><span class="star">${'★'.repeat(o.r)}</span><div class="ds">${o.c}・Lv${m.lv}${m.e?`・精${m.e}`:''}</div></div>`}).join('')+'</div>':`<p class="ds">${all.length?'沒有符合篩選條件的幹員。':'還沒有收容任何幹員。點地圖上的幹員開始收容吧。'}</p>`);}
 $('opsBtn').onclick=openOps;$('sortSel').onchange=openOps;
 function openDetail(uid){const m=S.ops.find(x=>x.uid===uid);if(!m)return;detailOp=m;const o=OPMAP[m.id];showPanel('detail');
  $('dtitle').innerHTML=`<span class="star">${'★'.repeat(o.r)}</span> ${o.n}`;
